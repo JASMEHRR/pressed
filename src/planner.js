@@ -1,4 +1,4 @@
-// Decides what to wear, repeat, add and leave. No screen code, no network.
+// Decides x. No screen code, no network.
 // Warmth uses "clo", the unit heating engineers use for clothing. Values follow the ISO 9920 / ASHRAE 55 garment tables, rounded;
 // puffer, coat and leather are our own estimates because the tables do not list them.
 import { hsl } from './image.js';
@@ -56,25 +56,32 @@ const SHADES = [['White', '#f1f0ec'], ['Black', '#232327'], ['Navy', '#2c3654'],
 // Tries every small set of jackets and sweaters and keeps the one that dresses the whole trip best, so one good jacket beats three half-used ones.
 export function planTrip(items, days, events = [], opt = {}) {
   const sets = l => [[], ...l.map(i => [i]), ...l.flatMap((a, k) => l.slice(k + 1).map(b => [a, b]))], rank = l => l.slice(0, 7), out = rank(items.filter(i => slotOf(i) === 'outer')), mid = rank(items.filter(i => slotOf(i) === 'mid')), rest = items.filter(i => !isLayer(i));
-  let win = null; for (const o of sets(out)) for (const m of sets(mid)) { const p = attempt([...rest, ...o, ...m], days, events, opt); if (!win || p.total < win.total - 1e-9) win = p; }
-  return win;
+  const all = l => (opt.own && l.length > 2 ? [...sets(l), l] : sets(l));
+  let win = null; for (const o of all(out)) for (const m of all(mid)) { const p = attempt([...rest, ...o, ...m], days, events, opt); if (!win || p.total < win.total - 1e-9) win = p; }
+  return opt.own ? { ...win, asks: asksFrom(planTrip(items, days, events, { ...opt, own: false }), items) } : win;
 }
-function attempt(items, days, events, { bag = 'normal' } = {}) {
+// What an ideal bag would also hold, turned into questions. The outfits never depend on the answers.
+function asksFrom(ideal, items) {
+  const on = wornOn(ideal.days), by = new Map(), kind = { tee: 'T-shirt', longsleeve: 'long-sleeve top', shirt: 'shirt' };
+  for (const w of ideal.wants) { const key = slotOf(w) === 'top' && !w.under ? w.type : w.key.replace(/\d+$/, ''), a = by.get(key) || { key, type: w.type, color: w.color, n: 0, dates: [] }; a.n++; a.dates = [...new Set([...a.dates, ...(on.get(w.id) || [])])].sort(); a.name = kind[key] ? (a.n > 1 ? `${a.n} light ${kind[key]}s` : `a light ${kind[key]}`).replace('light shirt', 'smart shirt') : { shoes: 'walking shoes', formal: 'smart shoes', swim: 'swimwear', thermal: 'a thermal inner set', coat: 'a ' + w.name.toLowerCase(), mid: 'a warm sweater' }[key] || w.name.replace('Another pair: ', '').toLowerCase(); by.set(key, a); }
+  return [...by.values()].filter(a => a.key !== 'shoes' || !items.some(i => slotOf(i) === 'shoes'));
+}
+function attempt(items, days, events, { bag = 'normal', own: mine = false } = {}) {
   let total = 0;
-  const fresh = (BAGS[bag] || BAGS.normal).fresh, used = new Map(), days2 = [], wants = [], washes = [], own = (...s) => items.filter(i => s.includes(slotOf(i)));
+  const fresh = mine ? { light: 0.42, normal: 0.05, fresh: -0.12 }[bag] ?? 0.05 : (BAGS[bag] || BAGS.normal).fresh, over = mine ? 4 : 99, limit = mine ? 50 : 1.25, used = new Map(), days2 = [], wants = [], washes = [], own = (...s) => items.filter(i => s.includes(slotOf(i)));
   let last = null, seen = new Set(); const cost = i => (seen.has(i.id) ? 0 : fresh * (T(i).bulky ? 1.7 : 1)), left = i => (used.get(i.id) || 0) < wears(i);
   const best = (list, f) => list.map(i => [f(i), i]).filter(([v]) => v < 50).sort((a, b) => a[0] - b[0])[0] || [99, null];
-  const want = (key, make, date) => { let w = wants.find(x => x.key === key); if (!w) { w = { id: 'want-' + key, key, want: true, ...make() }; wants.push(w); total += ['top', 'shoes', 'bottom'].includes(slotOf(w)) ? 0.8 : 1.4; } return w; };
+  const want = (key, make, date) => { let w = wants.find(x => x.key === key); if (!w) { w = { id: 'want-' + key, key, want: true, ...make() }; wants.push(w); total += mine && slotOf(w) !== 'shoes' ? 60 : ['top', 'shoes', 'bottom'].includes(slotOf(w)) ? 0.8 : 1.4; } return w; };
   days.forEach((d, n) => {
     if (n && n % 7 === 0) { used.clear(); washes.push(d.date); }
     const bl = blocks(d, events, n === days.length - 1 && days.length > 1), day = bl.find(b => b.when === 'Day') || bl[0], hot = Math.max(...bl.map(b => b.warm)), smart = Math.max(...bl.map(smartOf)), acts = new Set(bl.flatMap(b => b.acts)), onlyTravel = bl.every(b => b.acts.includes('travel') && !smartOf(b));
     const cover = [...acts].some(a => ACTS[a]?.cover), dress = i => Math.max(0, smart - T(i).smart) * 0.45 + (smart >= 1.8 && T(i).smart < 1.2 ? 0.5 : 0);
-    const [bs, bottom0] = best(own('bottom'), i => (left(i) ? 0 : 99) + cost(i) + dress(i) + (i.id === last && bag !== 'light' ? 0.16 : 0) + (i.type === 'shorts' ? (cover || hot < 22 ? 99 : acts.has('beach') || hot > 29 ? -0.25 : 0.05) : hot > 31 ? T(i).clo : 0) - (onlyTravel && i.type === 'joggers' ? 0.62 : 0) + (used.get(i.id) || 0) * 0.03);
-    let bottom = bottom0 && bs < 1.2 ? bottom0 : null;
+    const [bs, bottom0] = best(own('bottom'), i => (left(i) ? 0 : over) + cost(i) + dress(i) + (i.id === last && bag !== 'light' ? 0.16 : 0) + (i.type === 'shorts' ? (cover || hot < 22 ? 99 : acts.has('beach') || hot > 29 ? -0.25 : 0.05) : hot > 31 ? T(i).clo : 0) - (onlyTravel && i.type === 'joggers' ? 0.62 : 0) + (used.get(i.id) || 0) * 0.03);
+    let bottom = bottom0 && bs < limit ? bottom0 : null;
     const need = cloFor(day.warm - 0.5, acts.has('hike')), fit = (i, legs) => { const c = clo([i, ...(legs ? [legs] : [])]) + 0.05; return Math.max(0, c - need - 0.13) * 7 + Math.max(0, need - c - 0.75) * 1; };
     const [ts, top0] = best(own('top', 'mid', 'onepiece'), i => { const solo = slotOf(i) === 'mid'; if (slotOf(i) !== 'onepiece' && !bottom && !own('top').includes(i) && !solo) return 99;
-      return (left(i) ? 0 : 99) + cost(i) + dress(i) + fit(i, slotOf(i) === 'onepiece' ? null : bottom || { type: 'jeans' }) + (slotOf(i) !== 'onepiece' && bottom ? (1 - harmony(i, [bottom])) * 0.7 : 0) + (slotOf(i) === 'onepiece' && (acts.has('hike') || acts.has('ride')) ? 0.6 : 0) + (cover && i.type === 'tank' ? 99 : 0) + (i.type === 'cardigan' ? 99 : 0) + (solo ? (used.get(i.id) || 0) * 0.5 + 0.05 + Math.max(0, day.warm - 18) * 0.28 : 0); });
-    let top = ts < 1.25 ? top0 : null;
+      return (left(i) ? 0 : over) + cost(i) + dress(i) + fit(i, slotOf(i) === 'onepiece' ? null : bottom || { type: 'jeans' }) + (slotOf(i) !== 'onepiece' && bottom ? (1 - harmony(i, [bottom])) * 0.7 : 0) + (slotOf(i) === 'onepiece' && (acts.has('hike') || acts.has('ride')) ? 0.6 : 0) + (cover && i.type === 'tank' ? 99 : 0) + (i.type === 'cardigan' ? 99 : 0) + (solo ? (used.get(i.id) || 0) * 0.5 + 0.05 + Math.max(0, day.warm - 18) * 0.28 : 0); });
+    let top = ts < limit ? top0 : null;
     total += (bottom ? bs : 0) + (top ? ts : 0);
     if (!bottom && slotOf(top || {}) !== 'onepiece') { const short = hot > 30 && !cover && smart < 1; bottom = want(`bottom-${short ? 's' : 'l'}${wants.filter(w => slotOf(w) === 'bottom' && !left(w)).length}`, () => ({ type: short ? 'shorts' : smart >= 1.8 ? 'trousers' : 'jeans', name: (wants.some(w => slotOf(w) === 'bottom') ? 'Another pair: ' : '') + (short ? 'Shorts' : smart >= 1.8 ? 'Smart trousers' : hot > 28 ? 'Light trousers' : 'Jeans or trousers'), color: short ? '#b8a888' : '#3b4a68' }), d.date); }
     if (!top) {
@@ -83,7 +90,7 @@ function attempt(items, days, events, { bag = 'normal' } = {}) {
       top = again || want('top-' + (taken.length + 1), () => ({ type: kind, shade: shade[0], color: shade[1], name: `${shade[0]} ${{ shirt: 'shirt', tee: 'T-shirt', longsleeve: 'long-sleeve top' }[kind]}` }), d.date);
     }
     const [, shoes0] = best(own('shoes'), i => cost(i) + dress(i) + (i.type === 'sandals' ? (acts.has('beach') ? -0.3 : cover ? 0 : hot > 24 ? 0.3 : 99) : 0) + (i.type === 'formal' && (acts.has('hike') || smart < 1.8) ? 1 : 0) + ((acts.has('hike') || acts.has('snow')) && i.type === 'boots' ? -0.4 : 0));
-    const shoes = shoes0 || want('shoes', () => ({ type: 'shoes', name: 'Comfortable walking shoes', color: '#efeeea' }), d.date), smartShoes = smart >= 1.8 && T(shoes).smart < 1.5 ? want('formal', () => ({ type: 'formal', name: 'Smart shoes', color: '#3a2a22' }), d.date) : null;
+    const shoes = shoes0 || want('shoes', () => ({ type: 'shoes', name: 'Comfortable walking shoes', color: '#efeeea' }), d.date), smartShoes = !mine && smart >= 1.8 && T(shoes).smart < 1.5 ? want('formal', () => ({ type: 'formal', name: 'Smart shoes', color: '#3a2a22' }), d.date) : null;
     const base = [top, ...(slotOf(top) === 'onepiece' ? [] : [bottom]), shoes]; let carried = new Set();
     const looks = bl.map(b => {
       const nd = needOf(b), sm = smartOf(b), have = [...base.slice(0, -1), smartShoes && sm >= 1.8 ? smartShoes : shoes], c0 = clo(have), mids = slotOf(top) === 'mid' ? [null] : [null, ...own('mid').filter(left)], outs = [null, ...own('outer')];
@@ -91,10 +98,10 @@ function attempt(items, days, events, { bag = 'normal' } = {}) {
       for (const m of mids) for (const o of outs) { const l = [o, m].filter(Boolean), c = c0 + clo(l) - 0.04; let v = Math.max(0, nd - c - (b.when === 'Day' && b.warm > 20 ? 0.3 : 0.12)) * 3.4 + Math.max(0, c - nd - 0.12) * 1.9 + l.length * 0.07;
         for (const x of l) v += cost(x) + Math.max(0, sm - T(x).smart) * 0.3 + (1 - harmony(x, [...have, ...l.filter(y => y !== x)])) * 0.35 - (carried.has(x.id) ? 0.12 : 0); if (b.wind > 3 && b.when !== 'Day' && !l.some(x => T(x).shell) && nd > 0.7) v += 0.3; if (v < bestS) { bestS = v; win = l; } }
       total += bestS;
-      const short = nd - (c0 + clo(win) - 0.04); if (short > 0.3) { const coat = short > 0.6 && !win.some(x => slotOf(x) === 'outer'); const add = coat ? want('coat', () => ({ type: b.cold < 6 ? 'coat' : 'jacket', name: b.cold < 6 ? 'Insulated winter coat' : 'Warm jacket', color: '#2f3440' }), d.date) : slotOf(top) !== 'mid' && !win.some(x => slotOf(x) === 'mid') ? want('mid', () => ({ type: 'vneck', name: 'Warm sweater', color: '#8a8378' }), d.date) : null; if (add) win = coat ? [add, ...win] : [...win.filter(x => slotOf(x) === 'outer'), add]; if (coat && nd - (c0 + clo(win) - 0.04) > 0.3 && slotOf(top) !== 'mid' && !win.some(x => slotOf(x) === 'mid')) win = [...win, want('mid', () => ({ type: 'vneck', name: 'Warm sweater', color: '#8a8378' }), d.date)]; if (b.cold < 6 && nd - (c0 + clo(win) - 0.04) > 0.35) want('thermal', () => ({ type: 'longsleeve', name: 'Thermal inner set', color: '#55565c', under: true }), d.date); }
+      const short = nd - (c0 + clo(win) - 0.04); if (short > 0.3 && !(mine && items.some(isLayer))) { const coat = short > 0.6 && !win.some(x => slotOf(x) === 'outer'); const add = coat ? want('coat', () => ({ type: b.cold < 6 ? 'coat' : 'jacket', name: b.cold < 6 ? 'Insulated winter coat' : 'Warm jacket', color: '#2f3440' }), d.date) : slotOf(top) !== 'mid' && !win.some(x => slotOf(x) === 'mid') ? want('mid', () => ({ type: 'vneck', name: 'Warm sweater', color: '#8a8378' }), d.date) : null; if (add) win = coat ? [add, ...win] : [...win.filter(x => slotOf(x) === 'outer'), add]; if (coat && nd - (c0 + clo(win) - 0.04) > 0.3 && slotOf(top) !== 'mid' && !win.some(x => slotOf(x) === 'mid')) win = [...win, want('mid', () => ({ type: 'vneck', name: 'Warm sweater', color: '#8a8378' }), d.date)]; if (b.cold < 6 && nd - (c0 + clo(win) - 0.04) > 0.35) want('thermal', () => ({ type: 'longsleeve', name: 'Thermal inner set', color: '#55565c', under: true }), d.date); }
       win.forEach(x => { carried.add(x.id); seen.add(x.id); }); return { ...b, wear: [...win, ...have].map(i => i.id) };
     });
-    if (acts.has('beach') && !own('extra').some(i => i.type === 'swim')) want('swim', () => ({ type: 'swim', name: 'Swimwear', color: '#1f7a8c' }), d.date);
+    if (!mine && acts.has('beach') && !own('extra').some(i => i.type === 'swim')) want('swim', () => ({ type: 'swim', name: 'Swimwear', color: '#1f7a8c' }), d.date);
     const today = new Set(looks.flatMap(l => l.wear)); for (const id of today) used.set(id, (used.get(id) || 0) + 1); base.forEach(i => seen.add(i.id)); last = bottom?.id;
     days2.push({ ...d, looks });
   });
@@ -116,30 +123,20 @@ export function verdict(i, look, others) { // how a piece would do in this look
 export function why(look, wear, day, days, name) {
   const out = [], lay = wear.filter(isLayer), solo = lay.find(i => slotOf(i) === 'mid' && !wear.some(x => ['top', 'onepiece'].includes(slotOf(x)))), extra = lay.filter(i => i !== solo), t = look.when === 'Day' ? look.warm : look.cold, span = look.when === 'Day' && look.warm - look.cold > 1 ? `${Math.round(look.cold)} to ${deg(look.warm)}` : deg(t), wind = look.wind && look.acts.includes('ride') ? ' and wind on the ride' : look.wind && look.acts.includes('boat') ? ' and cooler on the water' : '';
   if (look.when === 'Day' && look.warm >= 21 && !lay.length) out.push(`Feels like ${deg(look.warm)} at the warmest, so no extra layer.`);
-  else if (extra.length > 1) out.push(`Feels like ${span}${wind}, so two layers.`); else if (extra.length) out.push(`Feels like ${span}${wind}, so the ${name(extra[0])} goes on.`); else if (solo) out.push(`Feels like ${deg(t)}. The ${name(solo)} is warm enough alone.`); else out.push(`Feels like ${deg(t)}${wind}. No layer needed.`);
+  else if (extra.length > 1) out.push(`Feels like ${span}${wind}, so two layers.`); else if (extra.length) out.push(`Feels like ${span}${wind}, so the ${name(extra[0])} goes on.`); else if (solo && look.when === 'Day' && look.warm > 22) out.push(`Feels like ${deg(look.warm)} at the warmest. The ${name(solo)} is fine on its own. Push the sleeves up at midday.`); else if (solo) out.push(`Feels like ${deg(t)}. The ${name(solo)} is warm enough alone.`); else out.push(`Feels like ${deg(t)}${wind}. No layer needed.`);
   if (look.when === 'Day' && !lay.length && look.cold < 17) out.push(`It starts at ${deg(look.cold)}, so carry the evening layer.`);
   if (look.acts.some(a => ACTS[a]?.cover)) out.push('Knees and shoulders covered for the temple.');
   return out.join(' ');
 }
-export function leaveWhy(i, days, packed, name) {
-  const slot = slotOf(i), all = days.flatMap(d => d.looks), cold = Math.min(...all.map(l => l.cold)), hot = Math.max(...all.map(l => l.warm)), twins = packed.filter(p => slotOf(p) === slot), n = days.length;
-  if (i.type === 'shorts' && hot < 22) return `Too cold for shorts. The warmest it gets is ${deg(hot)}.`;
-  if (T(i).bulky && cold > 5) return `Too bulky for this trip. The coldest you are out is ${deg(cold)}${twins[0] ? `, and the ${name(twins[0])} covers that` : ''}.`;
-  if (slot === 'bottom' && twins.length) return `${twins.length === 1 ? 'One pair covers' : twins.length + ' pairs cover'} all ${n} days.`;
-  if (slot === 'mid' && !twins.length) return `No day needs it. Daytime reaches ${deg(hot)}.`;
-  if (twins.length) { const t = twins.sort((a, b) => Math.abs(T(a).clo - T(i).clo) - Math.abs(T(b).clo - T(i).clo))[0]; return `Does the same job as the ${name(t)}. Take one, not both.`; }
-  return 'Nothing in your plan needs it.';
-}
 export function essentials(days, events = []) {
   const n = days.length, acts = new Set(days.flatMap(d => d.looks.flatMap(l => l.acts))), feel = days.flatMap(d => d.looks.flatMap(l => [l.cold, l.warm])), cold = Math.min(...feel), hot = Math.max(...feel), rain = Math.max(0, ...days.map(d => d.rain || 0)), uv = Math.max(0, ...days.map(d => d.uv || 0)), sets = Math.min(n, 7) + 1;
-  const list = [['Underwear', sets, n > 7 ? 'One per day, then a wash' : 'One per day and a spare'], ['Socks', sets], ['Nightwear', 1], ['Toothbrush and toiletries', 1], ['Phone charger and power bank', 1, acts.has('travel') ? 'Power bank goes in hand luggage' : ''], ['ID, tickets and some cash', 1], ['Regular medicines', 1], ['Bag for worn clothes', 1]], skip = [];
+  const list = [['Underwear', sets, n > 7 ? 'One per day, then a wash' : 'One per day and a spare'], ['Socks', sets], ['Nightwear', 1], ['Toothbrush and toiletries', 1], ['Phone charger and power bank', 1, acts.has('travel') ? 'Power bank goes in hand luggage' : ''], ['ID, tickets and some cash', 1], ['Regular medicines', 1], ['Bag for worn clothes', 1]];
   if (hot >= 24 || uv >= 6) list.push(['Sunscreen and sunglasses', 1, uv >= 6 ? `UV index up to ${Math.round(uv)}` : `Sunny days up to ${deg(hot)}`]);
-  if (rain >= 30) list.push(['Umbrella', 1, `${rain}% chance of rain`]); else skip.push(['Umbrella', `Rain chance stays under ${Math.max(5, Math.ceil((rain + 1) / 5) * 5)}%`]);
-  if (cold < 7) list.push(['Gloves, scarf and warm cap', 1, `Down to ${deg(cold)}`]); else skip.push(['Gloves and thermals', `The coldest you are out is ${deg(cold)}`]);
+  if (rain >= 30) list.push(['Umbrella', 1, `${rain}% chance of rain`]);
+  if (cold < 7) list.push(['Gloves, scarf and warm cap', 1, `Down to ${deg(cold)}`]);
   if (acts.has('temple')) list.push(['Scarf or stole', 1, 'To cover head or shoulders at the temple']); if (acts.has('ride')) list.push(['Driving licence', 1, 'For the scooter or bike']);
-  if (acts.has('hike')) list.push(['Water bottle and blister plasters', 1, 'For the hike']); if (acts.has('beach')) list.push(['Slippers and a quick-dry towel', 1, 'For the beach or pool']); else skip.push(['Swimwear', 'No beach or pool in your plan']);
-  if (hot < 22) skip.push(['Shorts', `It never goes above ${deg(hot)}`]); if (hot > 22 && cold > 12) skip.push(['Heavy winter coat', `${deg(cold)} at the coldest`]);
-  return { list: list.map(([name, count, note], i) => ({ id: 'x-' + name.toLowerCase().replace(/[^a-z]+/g, '-'), name, n: count, note: note || '' })), skip: skip.map(([name, why]) => ({ name, why })) };
+  if (acts.has('hike')) list.push(['Water bottle and blister plasters', 1, 'For the hike']); if (acts.has('beach')) list.push(['Slippers and a quick-dry towel', 1, 'For the beach or pool']);
+  return list.map(([name, count, note], i) => ({ id: 'x-' + name.toLowerCase().replace(/[^a-z]+/g, '-'), name, n: count, note: note || '' }));
 }
 export const dateList = (from, to) => {
   const out = [], [y, m, d] = from.split('-').map(Number), p = v => String(v).padStart(2, '0');

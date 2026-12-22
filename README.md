@@ -1,6 +1,6 @@
 # Pressed
 
-Enter where you are going, your dates and your plan. Pressed gives you an outfit for every part of every day, and tells you what to repeat, what to add and what to leave at home.
+Enter where you are going, your dates and your plan. Pressed gives you an outfit for every part of every day, made from the clothes you added. If something would help, it asks whether you have it.
 
 Live: https://jasmehrr.github.io/pressed/
 
@@ -12,7 +12,7 @@ Live: https://jasmehrr.github.io/pressed/
 1. `src/weather.js` gets the temperature hour by hour: the live forecast up to about two weeks ahead, or the average of the last three years on the same dates.
 2. `src/plan-text.js` reads a pasted plan ("Fri 25, 7 PM Dinner") into timed activities with simple rules. No AI.
 3. `src/planner.js` splits each day into parts, works out how warm the outfit must be, and picks clothes. Warmth uses clo values rounded from the ISO 9920 and ASHRAE 55 garment tables. Puffer, coat and leather are estimates.
-4. It also scores colours, formality and how many pieces you carry. Whatever is missing becomes a suggestion, never a fake item in your wardrobe.
+4. It also scores colours, formality and how many pieces you carry. Outfits use only what you added. Anything that would help becomes a question.
 
 ## Photos
 Backgrounds are removed on your device with [SlimSAM](https://github.com/czg1225/SlimSAM). The first photo downloads about 27 MB. On a busy background you may need a tap or two to fix the cut, or you can trace by hand.
