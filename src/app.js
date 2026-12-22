@@ -29,16 +29,18 @@ function clean(s) {
   });
   const ids = new Set(items.map(i => i.id));
   const days = s.days.filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.date)).map(d => ({ ...d, looks: (d.looks || []).map(l => ({ ...l, wear: (l.wear || []).filter(w => ids.has(w)) })) }));
-  return { ...emptyState(), ...s, items, days, extras: (s.extras || []).map(x => ({ id: String(x.id), name: String(x.name), n: +x.n || 1, note: x.note })), ticks: { ...s.ticks } };
+  const p = s.plan, txt = (v, n = 300) => (typeof v === 'string' ? v.slice(0, n) : ''), plan = p && typeof p === 'object' ? { intro: txt(p.intro), note: txt(p.note), leave: Object.fromEntries(Object.entries(p.leave || {}).map(([k, v]) => [k, txt(v)])) } : null;
+  return { ...emptyState(), ...s, plan, items, days, extras: (s.extras || []).map(x => ({ id: String(x.id), name: String(x.name), n: +x.n || 1, note: x.note })), ticks: { ...s.ticks } };
 }
 async function commit(show = true) {
   if (show) render();
   try { await save(KEY, state); } catch { toast('This browser is not saving. Your changes last until you close the page.'); }
   push?.(state);
 }
+const words = () => SEED || state.plan; // hand-written notes that came with this wardrobe
 const byId = id => state.items.find(i => i.id === id);
 const packedIds = () => new Set(state.days.flatMap(d => d.looks.flatMap(l => l.wear)));
-function replan() { const p = planTrip(state.items, state.days.map(({ looks, ...d }) => d)); state.days = p.days; state.gaps = p.gaps; }
+function replan() { const p = planTrip(state.items, state.days.map(({ looks, ...d }) => d)); state.days = p.days; state.gaps = p.gaps; state.plan = null; }
 async function fillPictures() {
   for (const i of state.items) if (!i.img) { i.img = await draw(i.spec); render(); }
 }
@@ -69,13 +71,13 @@ function tripView() {
   const order = { layer: 0, top: 1, onepiece: 1, bottom: 2, shoes: 3, extra: 4 }, rail = (packed.length ? packed : state.items).filter(i => slotOf(i) !== 'shoes').sort((a, b) => order[slotOf(a)] - order[slotOf(b)]);
   const home = state.items.filter(i => !i.missing && !ids.has(i.id)).length;
   const head = state.sample ? ['Pack fewer clothes. Wear each one more.', 'Photograph what you own. Pressed turns each photo into a clean, ironed picture, plans every day of your trip, and tells you what to leave at home.']
-    : n && packed.length ? [`${plural(n, 'day')} in ${t.place || 'your trip'}, ${plural(packed.length, 'piece')}`, SEED?.intro || (home ? `${plural(home, 'piece')} can stay home. Tap anything to swap it.` : 'Everything you own has a job. Tap anything to swap it.')]
+    : n && packed.length ? [`${plural(n, 'day')} in ${t.place || 'your trip'}, ${plural(packed.length, 'piece')}`, words()?.intro || (home ? `${plural(home, 'piece')} can stay home. Tap anything to swap it.` : 'Everything you own has a job. Tap anything to swap it.')]
       : ['Your wardrobe, ready to plan', state.items.length ? 'Now add where you are going and when.' : 'Start by adding photos of your clothes.'];
   const gaps = state.gaps || {}, need = [gaps.top && plural(gaps.top, 'light top'), gaps.bottom && plural(gaps.bottom, 'pair') + ' of trousers', gaps.shoes && 'shoes', gaps.layer && 'a warm layer'].filter(Boolean);
-  const note = SEED?.note || (n && need.length ? `Still missing from your wardrobe for this trip: ${need.join(', ')}.` : '');
+  const note = words()?.note || (n && need.length ? `Still missing from your wardrobe for this trip: ${need.join(', ')}.` : '');
   return `<section class="hero"><div class="in"><h1>${esc(head[0])}</h1><p>${esc(head[1])}</p>
     <div class="btns"><button class="btn" data-do="${state.sample || !state.items.length ? 'mine' : n ? 'go-pack' : 'trip'}">${state.sample || !state.items.length ? 'Add my clothes' : n ? 'Start packing' : 'Plan a trip'}</button>
-    ${n && !state.sample && !SEED ? '<button class="btn line" data-do="trip">Change trip</button>' : ''}</div>
+    ${state.sample ? '<button class="btn line" data-do="import">Open a saved wardrobe</button>' : ''}${n && !state.sample && !SEED ? '<button class="btn line" data-do="trip">Change trip</button>' : ''}</div>
     ${state.sample ? '<p class="small">Below is a sample wardrobe and trip. Your photos never leave this device.</p>' : ''}</div>
     ${rail.length ? `<div class="rail" tabindex="0" aria-label="Clothes for this trip"><ul>${rail.map((i, k) => `<li class="hang" style="--i:${k}">${HANGER}<img src="${esc(i.img || '')}" alt="${esc(i.name)}"></li>`).join('')}</ul></div>` : '<div style="height:44px"></div>'}</section>
     ${note ? `<aside class="note"><div class="in"><p>${esc(note)}</p>${SEED ? '' : '<button class="btn" style="background:#2a0a1a;color:#fff" data-do="add">Add clothes</button>'}</div></aside>` : ''}
@@ -116,7 +118,7 @@ function packView() {
     <div class="cols"><section><h2>Clothes</h2><ul class="ticks">${clothes.map(i => row(i, pic(i), (i.missing ? 'From your cupboard. ' : '') + `Worn on ${plural(worn.get(i.id), 'day')}`) + '</li>').join('')}</ul></section>
     <section><h2>Everything else</h2><ul class="ticks">${state.extras.map(x => row(x, '', x.note) .replace('</span></label>', `${x.n > 1 ? ` × ${x.n}` : ''}</span></label>`) + `<button class="x" data-drop="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">×</button></li>`).join('')}</ul>
       <form class="addrow" id="extra"><input type="text" id="extra-name" maxlength="60" placeholder="Add something" aria-label="Add something to the list"><button class="btn">Add</button></form></section></div>
-    ${stay.length ? `<section style="display:grid;gap:12px"><h2>Leave at home</h2><ul class="ticks stay cols" style="gap:0 36px">${stay.map(i => `<li>${pic(i)}<span><b>${esc(i.name)}</b><small>${esc(SEED?.leave?.[i.id] || leaveReason(i, clothes, state.days))}</small></span></li>`).join('')}</ul></section>` : ''}</div>`;
+    ${stay.length ? `<section style="display:grid;gap:12px"><h2>Leave at home</h2><ul class="ticks stay cols" style="gap:0 36px">${stay.map(i => `<li>${pic(i)}<span><b>${esc(i.name)}</b><small>${esc(words()?.leave?.[i.id] || leaveReason(i, clothes, state.days))}</small></span></li>`).join('')}</ul></section>` : ''}</div>`;
 }
 
 // ---- router ----------------------------------------------------------------------------
@@ -267,7 +269,7 @@ const DO = {
   mine() { if (state.sample) state = emptyState(); location.hash = '#wardrobe'; commit(); choosePhotos(); },
   add: choosePhotos, trip() { if (!state.items.length) return DO.mine(); if (state.sample) toast('Planning with the sample clothes'); tripSheet(); }, 'go-pack'() { location.hash = '#pack'; },
   export() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' })); a.download = 'pressed-wardrobe.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
-  import() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { state = clean(JSON.parse(await i.files[0].text())); commit(); fillPictures(); toast('Backup opened'); } catch (e) { toast(e instanceof SyntaxError ? 'This file is not a Pressed backup.' : e.message); } }; i.click(); },
+  import() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { state = clean(JSON.parse(await i.files[0].text())); location.hash = '#trip'; await commit(); scrollTo(0, 0); fillPictures(); toast('Wardrobe opened'); } catch (e) { toast(e instanceof SyntaxError ? 'This file is not a Pressed backup.' : e.message); } }; i.click(); },
   reset() { const f = sheet('Clear everything?', '<p>This removes your clothes, trip and list from this device. Save a backup first if you might want them.</p>', '<button type="button" class="btn" id="yes">Clear it</button>'); $('#yes', f).onclick = () => { state = sampleState(); dlg.close(); location.hash = '#trip'; commit(); }; },
 };
 main.addEventListener('click', e => {
@@ -291,3 +293,6 @@ if (SEED) push = await sync(remote => {
   next.items.forEach(i => { const m = imgs.get(i.id); if (m && !i.img) { i.img = m.img; if (m.spec.print) i.spec.print = m.spec.print; } });
   state = next; if (!dlg.open) render(); save(KEY, state).catch(() => {}); fillPictures();
 }, () => toast('Not synced right now. Your ticks are still saved on this device.'));
+
+// Works offline once opened. Not inside the private Claude copy.
+if (!SEED && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

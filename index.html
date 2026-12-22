@@ -9,6 +9,15 @@
 <meta name="theme-color" content="#b3125f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b3125f'/%3E%3Cpath d='M16 13V10.500a2.500 2.500 0 1 1 2.500-2.500M16 13 5 21.500h22z' fill='none' stroke='%23ffc93c' stroke-width='2.400' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<!--site-->
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="canonical" href="https://jasmehrr.github.io/pressed/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://jasmehrr.github.io/pressed/">
+<meta property="og:title" content="Pressed: pack fewer clothes">
+<meta property="og:description" content="Turn photos of your clothes into outfits for every day of a trip. Free, no login.">
+<meta property="og:image" content="https://jasmehrr.github.io/pressed/icons/share.png"><meta name="twitter:card" content="summary_large_image">
+<!--/site-->
 </head>
 <body>
 <header class="bar">
@@ -16,6 +25,13 @@
   <nav aria-label="Main"><a href="#trip">Trip</a><a href="#wardrobe">Wardrobe</a><a href="#pack">Pack</a></nav>
 </header>
 <main id="main" tabindex="-1"><p class="wait">Opening the wardrobe</p></main>
+<!--site-->
+<footer class="foot"><div class="in">
+  <section><h2>How it works</h2><ol><li><b>Add your clothes.</b> Take a photo and tap around the piece to cut it out.</li><li><b>Say where and when.</b> The weather fills itself in and every day gets an outfit.</li><li><b>Pack the short list.</b> Tick things off, and see what can stay home.</li></ol></section>
+  <section><h2>Your photos stay yours</h2><p>There is no account. Clothes, photos and trips are saved in this browser only. The weather lookup sends the place name and dates, nothing else.</p><p>To move to another phone or laptop, use <b>Save a backup</b> on the Wardrobe page, then open that file on the other one.</p></section>
+  <p class="small"><a href="https://github.com/JASMEHRR/pressed">Source code</a>. Weather by <a href="https://open-meteo.com">Open-Meteo</a>.</p>
+</div></footer>
+<!--/site-->
 <dialog id="dlg" aria-labelledby="dlg-title"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="wait">This page needs JavaScript to draw your clothes.</p></noscript>

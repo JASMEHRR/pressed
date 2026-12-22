@@ -5,3 +5,5 @@
 - **Everything stays on the device (IndexedDB).** No accounts, no server bill. Backup is a JSON file.
 - **Planner rules:** tops once, bottoms up to 3 days, layers and shoes without limit, first use of any piece costs extra so it reuses what is already packed. See `src/planner.js`.
 - **GitHub Pages** for hosting: free, and there is nothing to build.
+- **Installable and offline (`sw.js`, `app.webmanifest`).** Network first, so updates arrive at once when online. Undo: delete both and the last line of `src/app.js`.
+- **Personal wardrobes never go in this repo.** They are opened from a backup file and stay in the browser.
