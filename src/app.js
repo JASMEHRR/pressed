@@ -225,7 +225,7 @@ function render() {
   main.innerHTML = VIEWS[r](); $$('.bar nav a').forEach(a => (a.hash === '#' + (r === 'plan' ? 'trip' : r) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (shown === r) { if (focus) document.getElementById(focus)?.focus({ preventScroll: true }); if (x && $('.board')) $('.board').scrollLeft = x; } else if (shown) scrollTo(0, 0); shown = r; justIn = '';
 }
-addEventListener('hashchange', () => { if (!/^#day-/.test(location.hash)) render(); });
+addEventListener('hashchange', () => { if (state && !/^#day-/.test(location.hash)) render(); }); // before the wardrobe has loaded there is nothing to show yet
 
 // ---- adding clothes ------------------------------------------------------------------------------------------------------------
 const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('That picture could not be opened.')); i.src = src; });
@@ -307,7 +307,7 @@ dlg.addEventListener('click', e => { if (e.target === dlg && !$('#photo', dlg)) 
 const DEMO = sampleState(), fromSeed = () => clean(structuredClone(SEED.state)), current = s => !SEED || s.rev === SEED.state.rev;
 let stored = null; try { stored = await load(KEY); } catch { /* private browsing: the page still works */ }
 try { state = stored && !(stored.sample && stored.v !== 2) && current(stored) ? { ...clean(stored), sample: !!stored.sample } : null; } catch { state = null; }
-if (stored) (async () => { const mine = new Set(state?.items.map(i => i.id)); for (const id of await pics.ids()) if (!mine.has(id) && Date.now() - ((await pics.get(id))?.at || 0) > 864e5) await pics.drop(id); })().catch(() => {}); // pictures of pieces that are gone
+if (state) (async () => { const mine = new Set(state.items.map(i => i.id)); for (const id of await pics.ids()) if (!mine.has(id) && Date.now() - ((await pics.get(id))?.at || 0) > 864e5) await pics.drop(id); })().catch(() => {}); // pictures of pieces that are gone. Skipped when the saved wardrobe could not be read, so nothing is lost by mistake
 state ||= SEED ? { ...fromSeed(), ticks: stored?.ticks || {} } : emptyState(); render();
 if (SEED) push = await sync(remote => { const imgs = new Map(state.items.map(i => [i.id, i.img])), next = clean(remote); if (!current(next)) { state.ticks = next.ticks; commit(); return; } next.items.forEach(i => { i.img ||= imgs.get(i.id) || null; }); state = next; if (!dlg.open) render(); save(KEY, state).catch(() => {}); }, () => toast('Not synced right now. Your ticks are still saved on this device.'));
 
