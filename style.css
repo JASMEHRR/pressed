@@ -34,7 +34,7 @@ button, input, select { font: inherit; color: inherit } a { color: var(--link) }
 
 .btn.dark { background: var(--rani); color: #fff } .btn.dark:hover { background: #8d0d4a } .hero .btn.line { color: #fff } .btn.busy { opacity: .7 }
 .link { background: none; border: 0; padding: 12px 4px; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
-.demo-bar, .stale { background: var(--haldi); color: #2a0a1a; padding-block: 10px } .demo-bar .in, .stale .in { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between } .demo-bar p, .stale p { font-weight: 600 }
+.demo-bar { background: var(--haldi); color: #2a0a1a; padding-block: 10px } .demo-bar .in { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between } .demo-bar p { font-weight: 600 }
 
 /* first screen */
 .hero { background: var(--rani); color: var(--on); padding-block: clamp(24px, 4vw, 48px) 0; overflow: hidden }
@@ -77,6 +77,12 @@ button, input, select { font: inherit; color: inherit } a { color: var(--link) }
 
 .flat.bare { aspect-ratio: 1 / .8 } .bare .g { height: 74% } .bare .g.bottom { top: 4%; height: 94% } .bare.u1 .g:first-child { height: 84% } .bare.u2 .g:first-child { height: 72% } .bare.u2 .g:nth-child(2) { top: 36%; height: 58% } .bare.u2 .bottom, .bare.u3 .bottom { top: 8%; height: 90% } .bare.u3 .g:first-child { height: 62% } .bare.u3 .g:nth-child(2) { height: 50% } .bare.u3 .g:nth-child(3) { top: 52%; height: 46% }
 .more .btn { margin-top: 12px }
+
+/* what can be done with an outfit */
+.look h3 { display: flex; gap: 4px; align-items: start } .pen { flex: none; width: 44px; height: 44px; margin: -11px 0 -9px; border: 0; background: none; border-radius: 50%; cursor: pointer; color: var(--link) } .pen svg { width: 20px; height: 20px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round } .pen:hover { background: var(--sun) }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px } .acts button { border: 0; min-height: 44px; padding: 8px 16px; border-radius: 99px; background: var(--sheet); box-shadow: inset 0 0 0 2px var(--link); color: var(--link); font-weight: 600; font-size: 15px; cursor: pointer } .acts button:hover { background: var(--sun); color: var(--ink) }
+.dayhead .link { justify-self: start; color: var(--link); font-weight: 600; padding-inline: 0 } .ideas { grid-template-columns: repeat(auto-fill, minmax(min(46%, 230px), 1fr)); gap: 30px 20px } .ideas p { font-size: 15px } @media (max-width: 640px) { .ideas .btn { justify-self: stretch; padding-inline: 10px } } .ideas .look { display: grid; gap: 8px; align-content: start } .ideas .btn { justify-self: start } .piece.off { opacity: .55 }
+select { min-height: 46px; width: 100%; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); padding: 8px 12px; font-size: 16px } .card details summary { color: var(--link) } .card details > div { gap: 18px }
 
 /* pieces to add stay smaller than the real clothes */
 .g:has(.noimg) { scale: .74 } .u1 .g:first-child:has(.noimg) { scale: .7; transform-origin: 60% 40% } .g.shoes:has(.noimg) { scale: 1 } .u3 .g:has(.noimg) { scale: .86 }
@@ -128,7 +134,9 @@ dialog { border: 0; border-radius: 24px; padding: 0; background: var(--sheet); c
 .bad { color: light-dark(#9c1c1c, #ffb4a8); font-weight: 600 } .sheet .btn.line:hover { background: var(--pink) } details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 3px } details > div { display: grid; gap: 12px; padding-bottom: 6px } details ol { margin: 0; padding-left: 20px; display: grid; gap: 8px } details .addrow { max-width: 460px }
 @media (max-width: 640px) { .two label { display: contents } .two .pic { grid-row: 1; grid-column: 1 / -1; visibility: hidden; height: 330px } .two input:checked ~ .pic { visibility: visible } .two b { grid-row: 2; justify-self: stretch; text-align: center } }
 .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: -3px; box-shadow: inset 0 0 0 1px #0003 } .days { display: grid; gap: 18px }
-#toast { position: fixed; left: 50%; bottom: 20px; translate: -50% 0; background: #2a0a1a; color: #fff; padding: 12px 20px; border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9; width: max-content; max-width: 92vw } #toast.on { opacity: 1 }
+#toast { position: fixed; left: 50%; bottom: 20px; translate: -50% 0; background: #2a0a1a; color: #fff; padding: 12px 20px; border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9; width: max-content; max-width: 92vw } #toast.on { opacity: 1 } #toast.act { pointer-events: auto; padding-right: 8px } #toast button { border: 0; background: none; color: var(--haldi); font-weight: 700; min-height: 44px; margin: -10px 0 -10px 8px; padding: 8px 14px; cursor: pointer; border-radius: 99px }
 @media (max-width: 600px) { .bar nav a { padding-inline: 11px; font-size: 15px } .half button { width: calc(50% - 4px); height: 84px } .half { min-height: 170px } .edit { gap: 10px } }
 @media (prefers-reduced-motion: reduce) { .half button, dialog[open] { animation: none } }
 .foot { background: #4a0a2c; color: #fff; padding-block: 48px } .foot .in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 64px } @media (max-width: 700px) { .foot .in { grid-template-columns: minmax(0, 1fr) } } .foot h2 { margin: 0 0 12px; color: #fff } .foot ol { margin: 0; padding-left: 22px; display: grid; gap: 10px } .foot p { margin: 0 0 10px } .foot a { color: #ffc93c; display: inline-block; padding: 10px 0 } .foot .small { grid-column: 1 / -1; font-size: 15px }
+/* small things sit beside the shoes. Without a photo they are a patch of colour, named in the list below */
+.g.extra { width: 17%; height: 17%; z-index: 4 } .g.extra ~ .g.extra { bottom: 22% } .u3 .g.extra ~ .g.extra { bottom: 4%; left: 27% } .g.extra ~ .g.extra ~ .g.extra { bottom: 4%; left: 62% } .g.extra:has(.noimg) { scale: 1; width: 11%; height: 11% } .g.extra .noimg > span { display: none }

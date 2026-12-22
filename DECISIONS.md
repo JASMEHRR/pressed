@@ -28,3 +28,12 @@ These replace the older notes above about drawings, no model and the old planner
 - **The original is always kept**, with a switch between My photo and Ironed. Undo an ironing: choose My photo.
 - **The ironed picture is cut out by the outline that was sent**, since the garment comes back in the same place. Colours are matched one by one, so a white stripe stays white.
 - **The token stays in this browser.** Not in backups, not in the private copy, removed by Clear everything.
+
+## Features people ask for (23 Dec 2026)
+Asked for by the owner: add what wardrobe and packing app users want, then stop before it gets cluttered. What they want, with counts, is in `BUILD_STATE.md`.
+- **Your choices survive planning again.** The "Your wardrobe changed, plan again" banner is gone. A swap marks that outfit as chosen, and everything else is planned around it. Undo: "Choose for me" on the outfit.
+- **A change moves as little as possible.** Other days keep their outfits unless a piece would be worn too often. See `planAround()`.
+- **Undo instead of "are you sure".** Every swap, removal and change can be taken back from the message at the bottom.
+- **A formal evening after a casual day gets its own clothes and shoes.** Otherwise one set does the whole day and only the layers change.
+- **At most two accessories in an outfit, plus swimwear.** Useful ones first.
+- **Big wardrobes and long trips use a shorter search** (best jackets, then best sweaters, twice), so 120 pieces for 31 days takes about a second on a laptop.

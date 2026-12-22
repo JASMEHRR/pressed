@@ -12,6 +12,7 @@ export const ACTS = {
   work: { label: 'Work or college', re: /\b(meeting|conference|office|interview|presentation|seminar|client)\b/i, h: 10, smart: 1.8 },
   dinner: { label: 'Dinner out', re: /\b(dinner|rooftop|lounge|restaurant|show|theatre|sunset)\b/i, h: 19.5, smart: 1 },
   party: { label: 'Party', re: /\b(party|clubbing|dj|concert|gig|pub|nightclub|new year)\b/i, h: 21, smart: 1.1 },
+  rest: { label: 'Staying in', re: /\b(rest|relax\w*|stay(ing)? in|sleep in|lazy|chill\w*)\b/i, h: 14 },
   wedding: { label: 'Wedding or formal', re: /\b(wedding|reception|sangeet|mehendi|gala|formal|ceremony)\b/i, h: 18, smart: 2 },
 };
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
