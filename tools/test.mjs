@@ -1,7 +1,7 @@
 // node tools/test.mjs : checks the planner's promises.
 import assert from 'node:assert/strict';
 import { planTrip, wornCount, leaveReason, essentials, dateList, slotOf, wears } from '../src/planner.js';
-import { SAMPLE_ITEMS, SAMPLE_DAYS } from '../src/sample.js';
+import { SAMPLE_ITEMS, SAMPLE_DAYS } from './fixture.js';
 
 const by = new Map(SAMPLE_ITEMS.map(i => [i.id, i]));
 const { days, gaps } = planTrip(SAMPLE_ITEMS, SAMPLE_DAYS);

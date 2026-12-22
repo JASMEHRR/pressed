@@ -10,6 +10,8 @@ Turn photos of your clothes into clean, ironed-looking pictures, plan an outfit 
 Tap around the piece in your photo. The browser cuts it out, evens the light and softens creases (`src/image.js`). Deep folds still show, so lay clothes flat. No good photo? Skip the outline and `src/garment.js` draws the piece from its type, fabric, colour and logo.
 
 ## Run it
-Serve this folder with any static server. `node tools/test.mjs` checks the planner. `node tools/build.mjs` redraws the sample clothes.
+Serve this folder with any static server. `node tools/test.mjs` checks the planner.
 
 Fonts: Familjen Grotesk and Figtree, SIL Open Font License (see `fonts/`).
+
+The clothes shown on the site are the author's own. Please do not reuse those photos.

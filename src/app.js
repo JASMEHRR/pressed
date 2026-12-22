@@ -13,7 +13,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 let state, push = null;
 
 // ---- state -----------------------------------------------------------------
-const sampleState = () => { const p = planTrip(SAMPLE_ITEMS, SAMPLE_DAYS); return { v: 1, sample: true, trip: { ...SAMPLE_TRIP }, items: SAMPLE_ITEMS, days: p.days, gaps: p.gaps, extras: essentials(SAMPLE_DAYS), ticks: {} }; };
+const sampleState = () => ({ v: 1, sample: true, trip: { ...SAMPLE_TRIP }, items: structuredClone(SAMPLE_ITEMS), days: structuredClone(SAMPLE_DAYS), gaps: null, extras: essentials(SAMPLE_DAYS), ticks: {} });
 const emptyState = () => ({ v: 1, trip: { place: '', from: '', to: '' }, items: [], days: [], gaps: null, extras: [], ticks: {} });
 const safeImg = s => (typeof s === 'string' && /^(data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+|img\/[\w-]+\.webp)$/.test(s) ? s : null);
 const safeHex = (s, d = null) => (/^#[0-9a-f]{6}$/i.test(s) ? s : d);
@@ -57,7 +57,7 @@ const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload
 // ---- shared bits -------------------------------------------------------------
 let toastTimer;
 function toast(t) { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { e.className = ''; }, 3600); }
-const pic = i => (i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : '');
+const pic = i => (i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy"${i.missing ? ' class="ghost"' : ''}>` : '');
 const day = (d, o) => { const [y, m, n] = d.split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('en-IN', o); };
 const temps = d => (d.hi == null ? '' : `${Math.round(d.lo)} to ${Math.round(d.hi)}°C`);
 function sheet(title, body, foot = '') {
@@ -78,8 +78,8 @@ function tripView() {
   return `<section class="hero"><div class="in"><h1>${esc(head[0])}</h1><p>${esc(head[1])}</p>
     <div class="btns"><button class="btn" data-do="${state.sample || !state.items.length ? 'mine' : n ? 'go-pack' : 'trip'}">${state.sample || !state.items.length ? 'Add my clothes' : n ? 'Start packing' : 'Plan a trip'}</button>
     ${state.sample ? '<button class="btn line" data-do="import">Open a saved wardrobe</button>' : ''}${n && !state.sample && !SEED ? '<button class="btn line" data-do="trip">Change trip</button>' : ''}</div>
-    ${state.sample ? '<p class="small">Below is a sample wardrobe and trip. Your photos never leave this device.</p>' : ''}</div>
-    ${rail.length ? `<div class="rail" tabindex="0" aria-label="Clothes for this trip"><ul>${rail.map((i, k) => `<li class="hang" style="--i:${k}">${HANGER}<img src="${esc(i.img || '')}" alt="${esc(i.name)}"></li>`).join('')}</ul></div>` : '<div style="height:44px"></div>'}</section>
+    ${state.sample ? '<p class="small">These are real clothes on an example trip. Your photos never leave this device.</p>' : ''}</div>
+    ${rail.length ? `<div class="rail" tabindex="0" aria-label="Clothes for this trip"><ul>${rail.map((i, k) => `<li class="hang" style="--i:${k}">${HANGER}<img src="${esc(i.img || '')}" alt="${esc(i.name)}"${i.missing ? ' class="ghost"' : ''}></li>`).join('')}</ul></div>` : '<div style="height:44px"></div>'}</section>
     ${note ? `<aside class="note"><div class="in"><p>${esc(note)}</p>${SEED ? '' : '<button class="btn" style="background:#2a0a1a;color:#fff" data-do="add">Add clothes</button>'}</div></aside>` : ''}
     ${state.days.map((d, di) => `<section class="day"><div class="in"><div class="dayhead"><h2>${esc(day(d.date, { weekday: 'long', day: 'numeric', month: 'long' }))}</h2><p>${esc([temps(d), d.about].filter(Boolean).join(', '))}</p></div>
       <div class="looks">${d.looks.map((l, li) => look(l, di, li)).join('')}</div></div></section>`).join('')}`;
@@ -100,7 +100,7 @@ function swapSheet(di, li, id) {
 // ---- wardrobe --------------------------------------------------------------------
 function wardrobeView() {
   const worn = wornCount(state.days), n = state.days.length;
-  return `<div class="in page"><div class="top-row"><div><h1>Wardrobe</h1><p class="soft">${state.sample ? 'These are samples. Add your own to replace them.' : plural(state.items.length, 'piece')}</p></div><div class="btns"><button class="btn" data-do="${state.sample ? 'mine' : 'add'}">Add clothes</button></div></div>
+  return `<div class="in page"><div class="top-row"><div><h1>Wardrobe</h1><p class="soft">${state.sample ? 'Real clothes, photographed on a bed and ironed. Add yours to replace them.' : plural(state.items.length, 'piece')}</p></div><div class="btns"><button class="btn" data-do="${state.sample ? 'mine' : 'add'}">Add clothes</button></div></div>
     <ul class="grid">${state.items.map(i => `<li><button class="piece" data-item="${esc(i.id)}"><span class="pic">${pic(i)}</span><b>${esc(i.name)}</b><span class="small soft">${i.missing ? 'Not photographed yet' : !n ? esc(TYPES[i.type].label) : worn.get(i.id) ? `Worn on ${plural(worn.get(i.id), 'day')}` : 'Staying home'}</span></button></li>`).join('')}</ul>
     ${state.sample ? '' : `<div class="btns">${SEED ? '' : '<button class="btn line" data-do="export">Save a backup</button><button class="btn line" data-do="import">Open a backup</button><button class="btn line" data-do="reset">Clear everything</button>'}</div>`}</div>`;
 }
@@ -267,7 +267,7 @@ async function editSheet(item, file, count = '') {
 // ---- actions --------------------------------------------------------------------------------------
 const DO = {
   mine() { if (state.sample) state = emptyState(); location.hash = '#wardrobe'; commit(); choosePhotos(); },
-  add: choosePhotos, trip() { if (!state.items.length) return DO.mine(); if (state.sample) toast('Planning with the sample clothes'); tripSheet(); }, 'go-pack'() { location.hash = '#pack'; },
+  add: choosePhotos, trip() { if (!state.items.length) return DO.mine(); if (state.sample) toast('Planning with the clothes shown'); tripSheet(); }, 'go-pack'() { location.hash = '#pack'; },
   export() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' })); a.download = 'pressed-wardrobe.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
   import() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { state = clean(JSON.parse(await i.files[0].text())); location.hash = '#trip'; await commit(); scrollTo(0, 0); fillPictures(); toast('Wardrobe opened'); } catch (e) { toast(e instanceof SyntaxError ? 'This file is not a Pressed backup.' : e.message); } }; i.click(); },
   reset() { const f = sheet('Clear everything?', '<p>This removes your clothes, trip and list from this device. Save a backup first if you might want them.</p>', '<button type="button" class="btn" id="yes">Clear it</button>'); $('#yes', f).onclick = () => { state = sampleState(); dlg.close(); location.hash = '#trip'; commit(); }; },
@@ -284,7 +284,7 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 const fromSeed = () => clean(structuredClone(SEED.state));
 const current = s => !SEED || s.rev === SEED.state.rev;
 let stored = null; try { stored = await load(KEY); } catch { /* private browsing: the page still works */ }
-try { state = stored && current(stored) ? clean(stored) : null; } catch { state = null; }
+try { state = stored && !stored.sample && current(stored) ? clean(stored) : null; } catch { state = null; }
 state ||= SEED ? { ...fromSeed(), ticks: stored?.ticks || {} } : sampleState();
 render(); fillPictures();
 if (SEED) push = await sync(remote => {
