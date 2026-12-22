@@ -18,3 +18,13 @@ These replace the older notes above about drawings, no model and the old planner
 - **The service worker adds isolation headers** so the cutter can use several cores. They apply from the second visit.
 - **Outfits use only the clothes given.** No "leave at home" list. Unused pieces get a ready outfit under More outfits. Missing things are asked as a question with a photo upload (owner's request, Dec 2026).
 - **Main address is Vercel (pressed-wardrobe.vercel.app), free plan.** It sends the isolation headers itself, so photo cutting is fast from the first visit. GitHub Pages stays up as a copy, so wardrobes saved there are not lost.
+
+## Cleaner edges and Iron it (23 Dec 2026)
+- **BiRefNet lite was added next to SlimSAM, not in place of it.** Asked for as a swap. Alone it was twice as wrong on the owner's 12 photos (22.2% against 11.1%), because it keeps the bed, a foot or a second garment. SlimSAM says which object, BiRefNet draws the edge: 6.2%. Undo: make `strong()` in `src/cut.js` return false.
+- **Computers only for BiRefNet.** It needs about 2 GB in a tab. Phones get the improved SlimSAM cut. If a page dies while it works, that device leaves it alone for a week.
+- **Its weights come from Hugging Face, pinned to one version and checked.** 109 MB is too big to keep in this repo.
+- **Iron it uses a community Space, not Qwen's own.** Qwen's Space asks for 360 seconds per picture and free accounts get about 300 a day. The one used takes about 10. If it goes away, change `SPACE` in `src/iron.js` and check the inputs.
+- **Only the cut-out is sent, and only on a tap.** Never the room, never by itself.
+- **The original is always kept**, with a switch between My photo and Ironed. Undo an ironing: choose My photo.
+- **The ironed picture is cut out by the outline that was sent**, since the garment comes back in the same place. Colours are matched one by one, so a white stripe stays white.
+- **The token stays in this browser.** Not in backups, not in the private copy, removed by Clear everything.

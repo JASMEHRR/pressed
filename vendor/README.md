@@ -1,3 +1,4 @@
 # Bundled files
 - `slimsam/`: SlimSAM-77 (uniform), quantized ONNX from https://huggingface.co/Xenova/slimsam-77-uniform. Original work: https://github.com/czg1225/SlimSAM. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. Files renamed, not modified.
 - `ort/`: ONNX Runtime Web 1.27.0 by Microsoft, https://github.com/microsoft/onnxruntime. MIT License, https://github.com/microsoft/onnxruntime/blob/main/LICENSE.
+- `birefnet/graph.onnx`: the graph of BiRefNet lite (fp16), from https://huggingface.co/onnx-community/BiRefNet_lite-ONNX. Original work: https://github.com/ZhengPeng7/BiRefNet by Peng Zheng and others. MIT License, https://github.com/ZhengPeng7/BiRefNet/blob/main/LICENSE. Changed: `tools/slim-birefnet.py` rewrote the parts that needed more memory than a browser tab has; the results are the same. The weights are not bundled. The browser gets them unchanged from the page above and checks them against a fixed SHA-256.

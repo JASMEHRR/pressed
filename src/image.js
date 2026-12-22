@@ -2,49 +2,50 @@
 
 // Keep the main garment in a 0/1 mask: drop specks, fill pinholes, round the edge.
 export function cleanMask(mask, w, h, { keep = 0.06, hole = 0.012 } = {}) {
-  let m = Uint8Array.from(mask, v => (v ? 1 : 0));
-  m = components(m, w, h, 1, (size, max) => size >= max * keep);
-  const area = m.reduce((a, b) => a + b, 0) || 1;
-  const inv = Uint8Array.from(m, v => 1 - v);
-  const bg = components(inv, w, h, 1, (size, max, border) => border || size > area * hole);
-  return Uint8Array.from(bg, v => 1 - v);
+  const m = components(mask, w, h, (size, max) => size >= max * keep); let area = 0;
+  for (let i = 0; i < m.length; i++) { area += m[i]; m[i] = 1 - m[i]; }
+  const bg = components(m, w, h, (size, max, border) => border || size > (area || 1) * hole);
+  for (let i = 0; i < bg.length; i++) bg[i] = 1 - bg[i];
+  return bg;
 }
 
-function components(m, w, h, on, test) {
-  const label = new Int32Array(w * h), sizes = [0], borders = [false], stack = [];
-  for (let i = 0; i < m.length; i++) {
-    if (m[i] !== on || label[i]) continue;
-    const id = sizes.length; let size = 0, border = false;
-    stack.push(i); label[i] = id;
-    while (stack.length) {
-      const p = stack.pop(), x = p % w, y = (p / w) | 0; size++;
-      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) border = true;
-      if (x > 0 && m[p - 1] === on && !label[p - 1]) { label[p - 1] = id; stack.push(p - 1); }
-      if (x < w - 1 && m[p + 1] === on && !label[p + 1]) { label[p + 1] = id; stack.push(p + 1); }
-      if (y > 0 && m[p - w] === on && !label[p - w]) { label[p - w] = id; stack.push(p - w); }
-      if (y < h - 1 && m[p + w] === on && !label[p + w]) { label[p + w] = id; stack.push(p + w); }
+// Connected areas of a mask that pass the test, as a new 0/1 mask.
+function components(m, w, h, test) {
+  const n = w * h, label = new Int32Array(n), stack = new Int32Array(n), sizes = [0], borders = [false], last = n - w, out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (!m[i] || label[i]) continue;
+    const id = sizes.length; let size = 0, border = false, top = 0;
+    stack[top++] = i; label[i] = id;
+    while (top) {
+      const p = stack[--top], x = p % w; size++;
+      if (x === 0 || x === w - 1 || p < w || p >= last) border = true;
+      if (x > 0 && m[p - 1] && !label[p - 1]) { label[p - 1] = id; stack[top++] = p - 1; }
+      if (x < w - 1 && m[p + 1] && !label[p + 1]) { label[p + 1] = id; stack[top++] = p + 1; }
+      if (p >= w && m[p - w] && !label[p - w]) { label[p - w] = id; stack[top++] = p - w; }
+      if (p < last && m[p + w] && !label[p + w]) { label[p + w] = id; stack[top++] = p + w; }
     }
     sizes.push(size); borders.push(border);
   }
-  const max = sizes.reduce((a, b) => Math.max(a, b), 0);
-  return Uint8Array.from(label, id => (id && test(sizes[id], max, borders[id]) ? 1 : 0));
+  const max = sizes.reduce((a, b) => Math.max(a, b), 0), ok = sizes.map((v, id) => id && test(v, max, borders[id]) ? 1 : 0);
+  for (let i = 0; i < n; i++) out[i] = ok[label[i]];
+  return out;
 }
 
 // Three box passes approximate a gaussian blur.
 export function blur(src, w, h, r) {
-  let a = Float32Array.from(src), b = new Float32Array(w * h);
+  const a = new Float32Array(src), b = new Float32Array(w * h);
   if (r < 1) return a;
   for (let n = 0; n < 3; n++) { pass(a, b, w, h, r, 1, w); pass(b, a, h, w, r, w, 1); }
   return a;
 }
 function pass(src, dst, len, lines, r, step, stride) {
-  const k = 1 / (2 * r + 1);
+  const k = 1 / (2 * r + 1), end = len - 1;
   for (let l = 0; l < lines; l++) {
-    const o = l * stride; let sum = 0;
-    for (let i = -r; i <= r; i++) sum += src[o + Math.min(len - 1, Math.max(0, i)) * step];
-    for (let i = 0; i < len; i++) {
-      dst[o + i * step] = sum * k;
-      sum += src[o + Math.min(len - 1, i + r + 1) * step] - src[o + Math.max(0, i - r) * step];
+    const o = l * stride, z = o + end * step; let sum = 0;
+    for (let i = -r; i <= r; i++) sum += src[o + (i < 0 ? 0 : i > end ? end : i) * step];
+    for (let i = 0, p = o; i < len; i++, p += step) {
+      dst[p] = sum * k;
+      sum += src[i + r + 1 > end ? z : p + (r + 1) * step] - src[i < r ? o : p - r * step];
     }
   }
 }
@@ -84,6 +85,19 @@ export function press(rgba, w, h, strength = 1) {
   return out;
 }
 
+// Edge pixels are half cloth, half bed. Where they do not look like the cloth just inside, they take its colour, so no thin line of the old background shows.
+export function defringe(rgba, w, h, r = 3) {
+  const n = w * h, solid = new Uint8Array(n), wt = new Float32Array(n), ch = [0, 1, 2].map(() => new Float32Array(n));
+  for (let i = 0; i < n; i++) solid[i] = rgba[i * 4 + 3] > 250 ? 1 : 0;
+  const deep = blur(solid, w, h, 1); for (let i = 0; i < n; i++) if (deep[i] > 0.99) { wt[i] = 1; for (let k = 0; k < 3; k++) ch[k][i] = rgba[i * 4 + k]; }
+  const W = blur(wt, w, h, r), C = ch.map(c => blur(c, w, h, r));
+  for (let i = 0; i < n; i++) {
+    if (!rgba[i * 4 + 3] || deep[i] > 0.99 || W[i] < 0.004) continue;
+    const c = [C[0][i] / W[i], C[1][i] / W[i], C[2][i] / W[i]], off = Math.hypot(rgba[i * 4] - c[0], rgba[i * 4 + 1] - c[1], rgba[i * 4 + 2] - c[2]), t = Math.min(1, Math.max(0, (off - 14) / 30));
+    for (let k = 0; k < 3; k++) rgba[i * 4 + k] += (c[k] - rgba[i * 4 + k]) * t;
+  }
+  return rgba;
+}
 // Dominant colour of the opaque pixels, plus how mixed the colours are.
 export function mainColour(rgba) {
   const bins = new Map(); let total = 0;
