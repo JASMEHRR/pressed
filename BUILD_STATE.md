@@ -1,0 +1,44 @@
+# Build state
+
+**Goal:** add what people actually ask wardrobe and packing apps for, in rounds, and stop when the next thing would only add clutter.
+**Finish line:** every stage below is done or crossed out with a reason, `npm test` and `node tools/look.mjs` pass, the live site is checked, the private copy is rebuilt.
+
+## What people ask for (read 23 Dec 2026)
+70 App Store reviews of 8 apps (Packing List, Packr, PackParty, Pack Repeat, Whering, Acloset, PackPoint, Cladwell), reviews of 4 more, one forum thread of 17 posts. Reddit and most travel forums refuse automated reading, so they are not in here.
+
+| Ask | People | Stage |
+|---|---|---|
+| Never lose my data (crashes, lost lists, new phone) | 14 | 9 |
+| Reuse my list, do not start from scratch | 17 | 6, 8 |
+| Outfits that do not repeat, and respect weather, colour and what I like | 15 | 1, 2 |
+| Free, no paywall, no item limit | 12 | already |
+| Edit the suggested list: add, remove, count, rename | 11 | 6 |
+| Adding clothes is too slow | 10 | 4, 5 |
+| Share a list, or pack for family | 8 | 7, 8 |
+| Accessories in the outfits | 8 | 1 |
+| Several places in one trip | 5 | 3 |
+| See what was worn and what was not | 5 | 8 |
+| Choose what to take first, then combine. Mark a piece as not for this trip | 3 | 1 |
+| Before-you-leave list, reminder the day before | 3 | 6, 7 |
+| Shuffle, but keep the piece I love | 3 | 2 |
+
+## Stages
+1. todo: planner knows rain, who feels the cold, day and evening shoes, accessories, wash days, pieces you must take or leave out, and keeps outfits you chose
+2. todo: Other ideas for an outfit, change what you are doing, change for the evening only
+3. todo: several stops, forecast keeps itself fresh, Fahrenheit, a week at home
+4. todo: type your clothes, add the photo later, paste and drop, several pieces from one photo
+5. todo: many photos at once with the kind guessed
+6. todo: edit the packing list, before you leave, coming home, weight
+7. todo: share as a picture or text, print, calendar, send the trip to a friend
+8. todo: more than one person, earlier trips, what you did not wear, today
+9. todo: storage safety and backup reminder
+10. todo: declutter, full check, README, private copy, live check
+
+## Now
+Stage 1, `src/planner.js`.
+
+## Blocked
+Nothing.
+
+## Run and test
+`npm test` (no internet), `node tools/look.mjs` (three widths, screenshots in `out/look`). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.
