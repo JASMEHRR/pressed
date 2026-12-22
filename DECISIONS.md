@@ -1,0 +1,7 @@
+# Decisions
+
+- **Real photo first, drawing as fallback.** Tap an outline and the photo is cut out and creases are softened on the device. Drawings stay for pieces without a good photo. Undo: remove `cutPhoto()` in `src/app.js`.
+- **No AI model in the browser.** Type is one tap and colour is one tap, which is faster than a 26 MB or larger download.
+- **Everything stays on the device (IndexedDB).** No accounts, no server bill. Backup is a JSON file.
+- **Planner rules:** tops once, bottoms up to 3 days, layers and shoes without limit, first use of any piece costs extra so it reuses what is already packed. See `src/planner.js`.
+- **GitHub Pages** for hosting: free, and there is nothing to build.
