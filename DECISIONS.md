@@ -7,3 +7,12 @@
 - **GitHub Pages** for hosting: free, and there is nothing to build.
 - **Installable and offline (`sw.js`, `app.webmanifest`).** Network first, so updates arrive at once when online. Undo: delete both and the last line of `src/app.js`.
 - **The example clothes are the owner's real ones, at his request.** Real trip dates and plans never go in this repo; they are opened from a backup file.
+
+## Rebuild around the trip
+These replace the older notes above about drawings, no model and the old planner rules.
+- **Trip first.** The first screen asks place, dates and plan. It works with an empty wardrobe and gives a full list of what to bring.
+- **Only real clothes in the wardrobe.** Missing pieces show as separate suggestions with a reason. Drawn garments (`garment.js`) are gone.
+- **Real shape, real cloth.** Photos are cut out, lit evenly and creases calmed. No reshaping, because that looked fake.
+- **A small model on the device (SlimSAM, about 27 MB, only when adding photos).** Tracing by hand stays as the fallback. Undo: always call `hand('')` in `photoSheet()`.
+- **Ask when a place name is unclear.** "Manali" matches two towns, so the site asks. Well-known regions such as Goa point at their main town, because the place search only knows towns.
+- **The service worker adds isolation headers** so the cutter can use several cores. They apply from the second visit.

@@ -4,8 +4,8 @@ const run = async (mode, f) => { const d = await open(); return new Promise((ok,
 export const load = key => run('readonly', s => s.get(key));
 export const save = (key, v) => run('readwrite', s => s.put(v, key));
 
-// Pictures are left out of the synced copy: each device redraws them from the description.
-const slim = s => JSON.parse(JSON.stringify({ ...s, items: s.items.map(({ img, ...i }) => ({ ...i, img: img?.startsWith('data:') ? null : img, spec: { ...i.spec, print: undefined } })) }));
+// Photos added by hand stay on the device that added them; only the built-in pictures and the plan are shared.
+const slim = s => JSON.parse(JSON.stringify({ ...s, items: s.items.map(({ img, ...i }) => ({ ...i, img: img?.startsWith('data:') ? null : img })) }));
 export async function sync(onRemote, onError) {
   const db = await globalThis.claude?.use?.('db').catch(() => null);
   if (!db) return null;

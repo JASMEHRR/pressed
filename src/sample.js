@@ -1,17 +1,11 @@
-// The wardrobe a first-time visitor sees: real clothes, photographed on a bed and ironed. The trip is an example.
-const it = (id, name, name2, type, color, more) => ({ id, name, name2, type, spec: { type, color }, img: `img/${id}.webp`, fixed: true, ...more });
+// The example anyone can open: real clothes, photographed on a bed. The trip and its weather are made up.
+import { curve } from './weather.js';
+const it = (id, name, type, color, more) => ({ id, name, type, color, img: `img/${id}.webp`, ...more });
 export const SAMPLE_ITEMS = [
-  it('navy-leather-jacket', 'Lee leather jacket', 'navy', 'jacket', '#474d5e'), it('spiderman-puffer', 'Spider-Man jacket', 'black', 'puffer', '#2a2a30', { pattern: true }),
-  it('orange-striped-sweater', 'Striped sweater', 'orange', 'vneck', '#cf3f22', { pattern: true }), it('cream-sweatshirt', 'Lee Cooper sweatshirt', 'cream', 'crew', '#e3dccd'),
-  it('grey-halfzip', 'Grey half-zip', 'grey', 'halfzip', '#cfcbc3'), it('taupe-hoodie', 'Taupe hoodie', 'beige', 'hoodie', '#bfb1a3'),
-  it('blue-baggy-jeans', 'Blue baggy jeans', 'blue', 'jeans', '#62789a'), it('tan-jeans', 'Tan jeans', 'beige', 'jeans', '#c0a07a'), it('navy-joggers', 'Navy joggers', 'navy', 'joggers', '#2f3447'),
-  it('brown-corduroy-jacket', 'Corduroy jacket', 'brown', 'jacket', '#574842'), it('beige-knit-halfzip', 'Beige knit half-zip', 'beige', 'halfzip', '#b5a68c'), it('grey-wide-sweatpants', 'Grey wide sweatpants', 'grey', 'trousers', '#b6b7b7'),
+  it('navy-leather-jacket', 'Lee leather jacket', 'leather', '#474d5e'), it('spiderman-puffer', 'Spider-Man jacket', 'puffer', '#2a2a30', { pattern: true }), it('brown-corduroy-jacket', 'Corduroy jacket', 'jacket', '#574842'),
+  it('orange-striped-sweater', 'Striped sweater', 'vneck', '#cf3f22', { pattern: true }), it('beige-knit-halfzip', 'Beige knit half-zip', 'halfzip', '#b5a68c'), it('grey-halfzip', 'Grey half-zip', 'halfzip', '#cfcbc3'), it('cream-sweatshirt', 'Lee Cooper sweatshirt', 'crew', '#e3dccd'), it('taupe-hoodie', 'Taupe hoodie', 'hoodie', '#bfb1a3'),
+  it('blue-baggy-jeans', 'Blue baggy jeans', 'jeans', '#62789a'), it('tan-jeans', 'Tan jeans', 'jeans', '#c0a07a'), it('navy-joggers', 'Navy joggers', 'joggers', '#2f3447'), it('grey-wide-sweatpants', 'Grey wide sweatpants', 'joggers', '#b6b7b7'),
 ];
-export const SAMPLE_TRIP = { place: 'the hills', from: '2027-01-15', to: '2027-01-18' };
-const look = (when, what, ...wear) => ({ when, what, wear });
-export const SAMPLE_DAYS = [
-  { date: '2027-01-15', hi: 17, lo: 6, acts: ['travel', 'dinner'], looks: [look('Day', 'Travel', 'grey-halfzip', 'blue-baggy-jeans'), look('Evening', 'Dinner out', 'navy-leather-jacket', 'grey-halfzip', 'blue-baggy-jeans')] },
-  { date: '2027-01-16', hi: 16, lo: 5, acts: ['sunrise', 'walk'], looks: [look('Early morning', 'Sunrise', 'spiderman-puffer', 'orange-striped-sweater', 'tan-jeans'), look('Day', 'Sightseeing', 'orange-striped-sweater', 'tan-jeans')] },
-  { date: '2027-01-17', hi: 17, lo: 6, acts: ['walk', 'party'], looks: [look('Day', 'Sightseeing', 'cream-sweatshirt', 'blue-baggy-jeans'), look('Evening', 'Party', 'navy-leather-jacket', 'cream-sweatshirt', 'blue-baggy-jeans')] },
-  { date: '2027-01-18', hi: 16, lo: 5, acts: ['travel'], looks: [look('Day', 'Travel home', 'taupe-hoodie', 'navy-joggers')] },
-];
+export const SAMPLE_TRIP = { place: 'Jaipur', region: 'Rajasthan, India', from: '2027-01-15', to: '2027-01-18', bag: 'normal', source: 'Example weather',
+  text: 'Fri 15\n10 AM Land, check in\n4 PM Old city bazaar\n8 PM Rooftop dinner\n\nSat 16\n6 AM Sunrise at Nahargarh, by scooter\n11 AM Amber Fort\n7 PM Light and sound show\n\nSun 17\n10 AM Govind Dev Ji temple\n1 PM City Palace\n9 PM Concert\n\nMon 18\n7 AM Train home' };
+export const SAMPLE_DAYS = [[9, 24], [8, 25], [10, 25], [8, 22]].map(([lo, hi], i) => ({ date: `2027-01-${15 + i}`, lo, hi, feel: curve(lo, hi), rain: 3, uv: 5 }));

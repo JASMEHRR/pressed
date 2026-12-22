@@ -1,27 +1,19 @@
 // node tools/test.mjs : checks the planner's promises.
 import assert from 'node:assert/strict';
-import { planTrip, wornCount, leaveReason, essentials, dateList, slotOf, wears } from '../src/planner.js';
-import { SAMPLE_ITEMS, SAMPLE_DAYS } from './fixture.js';
-
-const by = new Map(SAMPLE_ITEMS.map(i => [i.id, i]));
-const { days, gaps } = planTrip(SAMPLE_ITEMS, SAMPLE_DAYS);
-const worn = wornCount(days);
-for (const [id, n] of worn) assert.ok(n <= wears(by.get(id)), `${id} worn ${n} times`);
-for (const d of days) for (const l of d.looks) {
-  const slots = l.wear.map(i => slotOf(by.get(i)));
-  assert.equal(new Set(slots).size, slots.length, 'one piece per slot in a look');
-  assert.ok(slots.includes('onepiece') || (slots.includes('top') && slots.includes('bottom')), 'dressed');
-}
-assert.deepEqual(gaps, { top: 0, bottom: 0, shoes: 0, layer: 0 });
-assert.ok(worn.size < SAMPLE_ITEMS.length, 'something stays home');
-// Temple day never gets shorts.
-const shorts = planTrip([{ id: 's', name: 'Shorts', type: 'shorts' }], [{ hi: 30, lo: 20, acts: ['temple'] }]);
-assert.equal(shorts.gaps.bottom, 1);
-// Empty wardrobe: no crash, honest gaps.
-const none = planTrip([], [{ hi: 28, lo: 12, acts: ['party'] }]);
-assert.deepEqual(none.gaps, { top: 1, bottom: 1, shoes: 1, layer: 1 });
-assert.deepEqual(dateList('2026-12-30', '2027-01-02'), ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
-assert.deepEqual(dateList('2026-12-30', '2026-12-29'), []);
-assert.match(leaveReason({ type: 'puffer' }, [], [{ lo: 12, hi: 26 }]), /Too warm/);
-assert.equal(essentials(SAMPLE_DAYS)[0].n, SAMPLE_DAYS.length + 1);
-console.log('planner ok:', worn.size, 'of', SAMPLE_ITEMS.length, 'packed for', days.length, 'days');
+import { planTrip, wornOn, leaveWhy, essentials, dateList, slotOf, wears, match, TYPES } from '../src/planner.js';
+import { readPlan } from '../src/plan-text.js'; import { curve } from '../src/weather.js'; import { SAMPLE_ITEMS, SAMPLE_TRIP, SAMPLE_DAYS } from '../src/sample.js';
+const D = SAMPLE_DAYS.map(d => d.date), read = readPlan(SAMPLE_TRIP.text, D);
+assert.equal(read.events.length, 10); assert.ok(read.events.find(e => /Nahargarh/.test(e.what)).acts.includes('ride')); assert.equal(read.events[1].h, 16);
+for (const [text, n] of [['', 0], ['Day 1: temple and lunch\nDay 2 - beach', 3], ['15 Jan\n09:30 City Palace\n16 January 2027\nEvening\nBoat ride', 2], ['January 17th\n7:30pm Dinner', 1], ['no dates here', 0]]) assert.equal(readPlan(text, D).events.length, n, text);
+const dressed = (items, p) => { const all = [...items, ...p.wants], worn = wornOn(p.days); for (const d of p.days) for (const l of d.looks) { const s = l.wear.map(id => slotOf(all.find(i => i.id === id))); assert.equal(new Set(s).size, s.length, 'one piece per slot'); assert.ok(s.includes('shoes') && (s.includes('onepiece') || (s.includes('bottom') && (s.includes('top') || s.includes('mid')))), 'dressed'); } if (p.days.length <= 7) for (const [id, on] of worn) assert.ok(on.length <= wears(all.find(i => i.id === id)), id); return worn; };
+for (const bag of ['light', 'normal', 'fresh']) { const p = planTrip(SAMPLE_ITEMS, SAMPLE_DAYS, read.events, { bag }), worn = dressed(SAMPLE_ITEMS, p); const home = SAMPLE_ITEMS.filter(i => !worn.has(i.id)); assert.ok(home.length > 3); assert.ok(p.wants.some(w => slotOf(w) === 'top'), 'asks for light tops'); for (const i of home) assert.ok(leaveWhy(i, p.days, SAMPLE_ITEMS.filter(x => worn.has(x.id)), x => x.name).length > 10); }
+const at = (lo, hi, n = 1) => dateList('2027-03-01', `2027-03-${String(n).padStart(2, '0')}`).map(date => ({ date, lo, hi, feel: curve(lo, hi), rain: 0 })), ev = what => [{ date: '2027-03-01', h: 11, what, acts: [what] }];
+const none = planTrip([], at(12, 27)); dressed([], none); assert.ok(none.wants.length >= 3);
+const cold = planTrip([], at(-8, 0)); assert.ok(cold.wants.some(w => TYPES[w.type].slot === 'outer') && cold.wants.some(w => w.key === 'thermal'), 'cold needs a coat and thermals');
+const hot = planTrip([], at(27, 38)); assert.ok(!hot.wants.some(w => ['mid', 'outer'].includes(slotOf(w))), 'no layers in the heat');
+const temple = planTrip([{ id: 's', name: 'Shorts', type: 'shorts', color: '#b8a888' }], at(24, 33), ev('temple')); assert.ok(!temple.days[0].looks[0].wear.includes('s'), 'no shorts at a temple');
+const long = planTrip(SAMPLE_ITEMS, at(9, 24, 31)); dressed(SAMPLE_ITEMS, long); assert.equal(long.washes.length, 4); assert.ok(long.wants.length < 10, 'a wash each week keeps the bag small, got ' + long.wants.length);
+assert.ok(match({ color: '#cf3f22', pattern: true }, { color: '#2a2a30', pattern: true }).s < 0.3);
+assert.deepEqual(dateList('2026-12-30', '2027-01-02'), ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']); assert.deepEqual(dateList('2026-12-30', '2026-12-29'), []);
+assert.equal(essentials(none.days).list[0].n, 2);
+console.log('planner ok');
