@@ -17,3 +17,4 @@ These replace the older notes above about drawings, no model and the old planner
 - **Ask when a place name is unclear.** "Manali" matches two towns, so the site asks. Well-known regions such as Goa point at their main town, because the place search only knows towns.
 - **The service worker adds isolation headers** so the cutter can use several cores. They apply from the second visit.
 - **Outfits use only the clothes given.** No "leave at home" list. Unused pieces get a ready outfit under More outfits. Missing things are asked as a question with a photo upload (owner's request, Dec 2026).
+- **Main address is Vercel (pressed-wardrobe.vercel.app), free plan.** It sends the isolation headers itself, so photo cutting is fast from the first visit. GitHub Pages stays up as a copy, so wardrobes saved there are not lost.

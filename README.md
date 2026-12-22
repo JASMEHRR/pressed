@@ -2,7 +2,7 @@
 
 Enter where you are going, your dates and your plan. Pressed gives you an outfit for every part of every day, made from the clothes you added. If something would help, it asks whether you have it.
 
-Live: https://jasmehrr.github.io/pressed/
+Live: https://pressed-wardrobe.vercel.app/
 
 - Free, no login. Clothes, photos and plans stay in your browser.
 - Weather comes from [Open-Meteo](https://open-meteo.com). Only the place name, its coordinates and your dates are sent.
