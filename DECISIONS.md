@@ -39,7 +39,7 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **Big wardrobes and long trips use a shorter search** (best jackets, then best sweaters, twice), so 120 pieces for 31 days takes about a second on a laptop.
 - **Several places are one trip, not several trips.** On the day somebody moves on, hours up to 12 PM use the old place and the afternoon uses the new one.
 - **The forecast refreshes itself** when a saved trip is opened, online, and the last check is over 3 hours old. Only days it really changes (2.5°C or rain) are planned again, and outfits somebody chose stay.
-- **°F, pounds and month-first dates** are the default for US-style browsers, with one link on the Trip page to switch.
+- **°F, pounds and month-first dates** are the default only when the browser is set to US English and the clock is in a place that uses °F. Many laptops in India are set to US English. One link on the Trip page switches, and the choice is remembered.
 - **A week at home** is a 7 day trip without a packing list.
 - **Kinds of clothes are guessed from the outline only, no AI model.** It is sure about things with legs and asks about the rest. A small image model would add 9 to 12 MB for every visitor, and people in the reviews dislike forced AI. See `src/guess.js`.
 - **Many photos land in one list** and nothing is added until the end. One photo still opens the close-up sheet.
@@ -58,5 +58,6 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **The shared picture draws each piece of a day once** and says when a jacket goes on. It used to stop at two outfits a day, so a third one was missing.
 - **Lamp light is taken out of new photos** (`daylight` in `src/image.js`). It is measured from pale things around the garment, removes yellow only, and only two thirds of it. On the 12 test photos the right colour name went from 8 to 11. To undo, drop the call in `finish`.
 - **Changing a jacket or sweater changes it for the whole day**, unless one part of the day is picked in the same box.
+- **The travel tip is a swap.** When the first outfit already has a jacket, the tip says which one to wear instead and counts only the difference (`forTheRoad` in `src/planner.js`).
 - **The line under an outfit admits when it is too thin.** A sweater is called warm enough only when it is within about 4 degrees of what the hour needs, otherwise it says cool or cold and that a layer would help (`why` in `src/planner.js`).
 - **Left out on purpose:** a social feed, shopping links, cost per wear, AI try-on, accounts and cloud sync, live shared lists, sports outfits, splitting between two bags. Each adds a screen or a login, and hardly anybody asked for them.

@@ -212,6 +212,11 @@ export function verdict(i, look, others, worn = []) { // how a piece would do in
   if (worn.length >= wears(i)) bad.push('already worn by then'); if ((look.rain || 0) >= 50 && i.type === 'leather') bad.push('rain is bad for leather');
   return { ok: !bad.length, s: bad.length * 2 + Math.abs(over) + (1 - h), text: bad.length ? bad[0][0].toUpperCase() + bad[0].slice(1) : h > 0.9 ? 'Right warmth, colours work' : 'Right warmth' };
 }
+// The jacket or shoes to travel in: the heaviest in the bag, and what of the first outfit goes into the bag instead. Nothing when it saves little.
+export function forTheRoad(packs, worn) {
+  let best = null; for (const i of packs) { const s = slotOf(i), not = worn.find(w => slotOf(w) === s), save = T(i).g - (not ? T(not).g : 0); if ((s === 'outer' || s === 'shoes') && save >= (not ? 400 : 700) && !(best?.save >= save)) best = { wear: i, not, save }; }
+  return best;
+}
 export function why(look, wear, day, days, name) {
   const out = [], lay = wear.filter(isLayer), solo = lay.find(i => slotOf(i) === 'mid' && !wear.some(x => ['top', 'onepiece'].includes(slotOf(x)))), extra = lay.filter(i => i !== solo), t = look.when === 'Day' ? look.warm : look.cold, span = look.when === 'Day' && look.warm - look.cold > 1 ? between(look.cold, look.warm) : deg(t), wind = look.wind && look.acts.includes('ride') ? ' and wind on the ride' : look.wind && look.acts.includes('boat') ? ' and cooler on the water' : '', short = needOf(look) - clo(wear), chilly = short > 0.45 ? 'cold' : 'cool'; // short: how much warmth is missing, 0.055 for each degree
   if (look.when === 'Day' && look.warm >= 21 && !lay.length) out.push(`Feels like ${deg(look.warm)} at the warmest, so no extra layer.`);
