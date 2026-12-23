@@ -33,13 +33,14 @@
 8. done: more than one person, earlier trips, what you did not wear, today
 9. done: storage safety and backup reminder
 10. done: one picture per outfit, shorter pages, lamp light taken out of photos, README, private copy, live check
-11. doing: an optional login with Google, the same wardrobe on every device. Written and tried with a stand-in for Google (`tools/cloud.mjs`), on the branch `login`
+11. done, one part unverified: an optional login with Google, the same wardrobe on every device. Live on https://pressed-wardrobe.vercel.app with the Firebase project `pressed-wardrobe`. Rules, saving, reading and deleting were tried against the real database. Unverified: a whole sign-in by a real person, because only the owner of a Google account can do that
+12. doing: jackets that are worn and never folded into the bag, and weights by cut and material instead of one number for each kind
 
 ## Now
-Stage 11: security review done (nothing found), code review done (ten problems and one more found while fixing, all fixed, each with a check in `tools/account.mjs` or the parts early, idle, half, quit and hands of `tools/use.mjs`). Next is the real project.
+Stage 12.
 
 ## Blocked
-The owner has to say yes to a new free Firebase project for Pressed with Google sign-in. After that: create it, a Firestore database in Mumbai, deploy `firestore.rules` and the indexes, add the live address to the authorised domains and the redirect addresses, fill in `src/config.js`, one real sign-in by the owner, merge into `main`.
+One real sign-in by the owner on the live site. After that: look at what Google hands over (only the email address is asked for), and check that the consent screen lets in people from outside.
 
 ## Run and test
 `npm test` (no internet), `node tools/use.mjs [part]` (uses the app like a visitor, stand-in weather and photo cutter, about two minutes for everything), `node tools/look.mjs` (three widths, screenshots in `out/look`), `node tools/photos.mjs <folder>` (the real cutter on your own photos, slow). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.

@@ -19,7 +19,7 @@ export async function leave(why, email) {
 // Back from Google. Only an answer to a question this browser asked in the last 20 minutes counts, so nobody can be signed in to somebody else's account by a link.
 export async function back(url) {
   const w = keep.get(), u = new URL(url), q = new URLSearchParams(u.search || u.hash.slice(1)); keep.drop(); if (!w || q.get('state') !== w.state || Date.now() - w.at > 12e5 || u.origin !== CLOUD.home) return null; if (q.get('error')) return { why: w.why, left: true };
-  const r = await call(`${WHO}signInWithIdp?key=${CLOUD.key}`, { body: { requestUri: url, sessionId: w.session, returnSecureToken: true } }); if (!r.idToken || !r.refreshToken || !r.localId) throw fail('no'); remember(r.localId, r.idToken, r.expiresIn); return { why: w.why, uid: r.localId, email: String(r.email || ''), name: String(r.displayName || ''), refresh: r.refreshToken };
+  const r = await call(`${WHO}signInWithIdp?key=${CLOUD.key}`, { body: { requestUri: url, sessionId: w.session, returnSecureToken: true } }); if (!r.idToken || !r.refreshToken || !r.localId) throw fail('no'); remember(r.localId, r.idToken, r.expiresIn); return { why: w.why, uid: r.localId, email: String(r.email || ''), refresh: r.refreshToken };
 }
 // The pass for the next hour. The refresh token that makes a new one stays on the device.
 let pass = null; const remember = (uid, id, secs) => { pass = { uid, id, until: Date.now() + (secs - 300) * 1000 }; return id; };
