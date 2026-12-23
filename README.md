@@ -8,6 +8,17 @@ Live: https://pressed-wardrobe.vercel.app/
 - Weather comes from [Open-Meteo](https://open-meteo.com). Only the place name, its coordinates and your dates are sent.
 - No build step: plain HTML, CSS and JavaScript modules.
 
+## What it does
+- **Outfits** for each part of each day, from the hourly weather: rain, wind on a scooter, a temple, a dressy evening. Swap a piece, ask for other ideas while keeping one piece on, or change only the evening. What you choose stays.
+- **Several places in one trip**, or a week at home. The forecast is checked again by itself, and only days that really changed get new outfits.
+- **Adding clothes quickly:** many photos at once, several pieces from one photo, paste or drop, or just type "3 white T-shirts, blue jeans".
+- **A packing list you can edit.** Your changes are kept for the next trip. It also covers the last checks before you leave, and packing again to come home.
+- **Sharing:** a picture of the outfits, plain text, a calendar file with a reminder to pack, print, or a link that gives a friend the same trip to plan with their own clothes.
+- **More than one person** on a device, earlier trips, and what you wore against what stayed in the bag.
+- **Backups** in one file, with everyone, every trip and the original photos.
+
+What was built and what was left out on purpose is in `DECISIONS.md`.
+
 ## How it decides
 1. `src/weather.js` gets the temperature hour by hour: the live forecast up to about two weeks ahead, or the average of the last three years on the same dates.
 2. `src/plan-text.js` reads a pasted plan ("Fri 25, 7 PM Dinner") into timed activities with simple rules. No AI.
@@ -37,7 +48,11 @@ Iron it sends one cut-out, never the room behind it, to a free public [Hugging F
 - The colours are matched back to your photo, and a picture that no longer looks like the same garment is refused.
 
 ## Run it
-`node tools/test.mjs` checks the planner, the cut-out joining and the ironing client. `node tools/look.mjs` opens the site in Chrome at three widths. Serve the folder with any static server.
+Serve the folder with any static server.
+- `npm test` checks the planner, the list reader, sharing, the cut-out joining and the ironing client. No internet needed.
+- `node tools/use.mjs [part ...]` uses the app like a visitor at phone and desktop size, with stand-ins for the weather and the photo cutter.
+- `node tools/look.mjs` opens every page at three widths and saves screenshots.
+- `node tools/photos.mjs <folder>` runs the real photo cutter on your own photos.
 
 ## Credits
 See `vendor/README.md` for the bundled model and runtime. Fonts: Familjen Grotesk and Figtree, SIL Open Font License. Ideas on outfit scoring came from studying [Vestiq](https://github.com/kamil-kucharski/vestiq) and [Sardrobe](https://github.com/omarkawach/sardrobe); no code was copied.

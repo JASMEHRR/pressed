@@ -54,3 +54,4 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **A backup holds everyone, every trip and the original photos.** Opening one saves the new wardrobe first and removes the old one after, and says beforehand what it replaces.
 - **The backup reminder is one line on the Wardrobe page** from five pieces on, and goes away for 60 days after a backup. No pop-ups.
 - **A saved copy that cannot be read is never overwritten.** It is kept under `rescue` and can be saved as a file.
+- **One picture per outfit.** When the evening uses the same clothes, the day shows them once with both times beside it. The phone page of the example trip went from 9,600 to 7,200 pixels.
