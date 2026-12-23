@@ -67,7 +67,7 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 ## The login (23 Dec 2026)
 Asked for by the owner: a login, with Google.
 - **It is optional.** Everything works without one, as before. The login code is only loaded where a login exists. Undo: empty `key` in `src/config.js`.
-- **Google only, no passwords.** Nothing to forget, nothing to leak, no emails to send. Google is asked for the email address only, because the app has no use for a name.
+- **Google only, no passwords.** Nothing to forget, nothing to leak, no emails to send. Google is asked for the email address only, because the app has no use for a name. The first real sign-in showed that Google passes on the name and picture all the same, so the page says so.
 - **Its own free Firebase project**, `pressed-wardrobe`, with its database in Mumbai. Not shared with another app, so a mistake in one cannot open the other. The free plan has no card, so it can run out for a day but never cost money: about 50,000 reads and 20,000 writes a day, and 1 GB in all. Somebody who really wants to could fill it. Then saving to accounts stops, and everything on the devices still works. The project sits inside the owner's own personal Google organisation, because the ordinary number of projects was used up.
 - **No Firebase library.** It would need a popup, and the headers that make photo cutting fast block those. So the whole page goes to Google and comes back to `signin.html`, and six kinds of plain requests do the rest. What somebody had typed about a trip is still there afterwards.
 - **The full photos stay on the device.** They show the room. Only the cut-outs go up, so an account also stays small. The backup file still has everything.
