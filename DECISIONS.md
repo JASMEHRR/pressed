@@ -41,3 +41,10 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **The forecast refreshes itself** when a saved trip is opened, online, and the last check is over 3 hours old. Only days it really changes (2.5°C or rain) are planned again, and outfits somebody chose stay.
 - **°F, pounds and month-first dates** are the default for US-style browsers, with one link on the Trip page to switch.
 - **A week at home** is a 7 day trip without a packing list.
+- **Kinds of clothes are guessed from the outline only, no AI model.** It is sure about things with legs and asks about the rest. A small image model would add 9 to 12 MB for every visitor, and people in the reviews dislike forced AI. See `src/guess.js`.
+- **Many photos land in one list** and nothing is added until the end. One photo still opens the close-up sheet.
+- **A typed list can hold anything.** Clothes become pieces, the rest goes to the packing list.
+- **No Android share target.** It only works for people who installed the app, and picking many photos at once already covers it.
+- **Packing list changes are remembered** for the next trip in `prefs.hide` and `prefs.set`, as "two more than suggested", so they still fit a longer trip.
+- **Bag weight is an estimate** from typical garment weights and says so. No airline limits are shown, because they change.
+- **A friend's link holds the place, dates and what is planned**, packed after the `#`, so it never reaches a server. Clothes and photos are never in it.

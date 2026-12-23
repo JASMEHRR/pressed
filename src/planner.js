@@ -223,14 +223,17 @@ export function why(look, wear, day, days, name) {
 }
 export function essentials(days, { wash = 7, items = [] } = {}) {
   const n = days.length, acts = new Set(days.flatMap(d => d.looks.flatMap(l => l.acts))), feel = days.flatMap(d => d.looks.flatMap(l => [l.cold, l.warm])), cold = Math.min(...feel), hot = Math.max(...feel), rain = Math.max(0, ...days.map(d => d.rain || 0)), uv = Math.max(0, ...days.map(d => d.uv || 0)), sets = Math.min(n, wash || n) + 1, has = t => items.some(i => i.type === t && !i.skip);
-  const list = [['Underwear', sets, wash && n > wash ? 'One per day, then a wash' : 'One per day and a spare'], ['Socks', sets], ['Nightwear', 1], ['Toothbrush and toiletries', 1], ['Phone charger and power bank', 1, acts.has('travel') ? 'Power bank goes in hand luggage' : ''], ['ID, tickets and some cash', 1], ['Regular medicines', 1], ['Bag for worn clothes', 1]];
+  const list = [['Underwear', sets, wash && n > wash ? 'One per day, then a wash' : 'One per day and a spare'], ['Socks', sets], ['Nightwear', 1], ['Toothbrush and toiletries', 1], ['Phone charger and power bank', 1, acts.has('travel') ? 'Power bank goes in hand luggage' : ''], ['ID, tickets and some cash', 1, 'Passport and a plug adapter if you are going abroad'], ['Regular medicines', 1], ['Bag for worn clothes', 1]];
   if (hot >= 24 || uv >= 6) list.push([has('sunglasses') ? 'Sunscreen' : 'Sunscreen and sunglasses', 1, uv >= 6 ? `UV index up to ${Math.round(uv)}` : `Sunny days up to ${deg(hot)}`]);
   if (rain >= 30) list.push(['Umbrella', 1, `${rain}% chance of rain`]);
   const warm = [['gloves', 'gloves'], ['scarf', 'scarf'], ['beanie', 'warm cap']].filter(([t]) => !has(t)).map(x => x[1]); if (cold < 7 && warm.length) list.push([(warm.length > 1 ? warm.slice(0, -1).join(', ') + ' and ' + warm.at(-1) : warm[0]).replace(/^./, c => c.toUpperCase()), 1, `Down to ${deg(cold)}`]);
   if (acts.has('temple') && !has('scarf')) list.push(['Scarf or stole', 1, 'To cover head or shoulders at the temple']); if (acts.has('ride')) list.push(['Driving licence', 1, 'For the scooter or bike']);
   if (acts.has('hike')) list.push(['Water bottle and blister plasters', 1, 'For the hike']); if (acts.has('beach')) list.push(['Slippers and a quick-dry towel', 1, 'For the beach or pool']);
-  return list.map(([name, count, note], i) => ({ id: 'x-' + name.toLowerCase().replace(/[^a-z]+/g, '-'), name, n: count, note: note || '' }));
+  const leave = [['Charger, toothbrush, glasses in the bag', 'The things you use until the last minute'], ...(acts.has('travel') ? [['Check in online', 'If you are flying']] : []), ['Lights, gas and taps off'], ['Windows and doors locked'], ...(n > 2 ? [['Bins out, fridge checked']] : []), ['Keys, phone, wallet and tickets on you']];
+  const row = ([name, count, note]) => ({ id: 'x-' + name.toLowerCase().replace(/[^a-z]+/g, '-'), name, n: count, note: note || '' }); return [...list.map(row), ...leave.map(([name, note]) => ({ ...row([name, 1, note]), g: 'leave' }))];
 }
+// The last look round a room before going home.
+export const ROOM = ['Chargers out of the sockets', 'Bathroom and shower', 'Safe, drawers and behind the door', 'Under the bed', 'ID and tickets on you'].map((name, i) => ({ id: 'r-' + i, name, n: 1, note: '', g: 'leave' }));
 export const dateList = (from, to) => {
   const out = [], [y, m, d] = from.split('-').map(Number), p = v => String(v).padStart(2, '0');
   for (let i = 0; i < 31; i++) { const t = new Date(y, m - 1, d + i), s = `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`; if (s > to) break; out.push(s); }

@@ -26,19 +26,19 @@
 1. done: planner knows rain, who feels the cold, day and evening shoes, accessories, wash days, pieces you must take or leave out, and keeps outfits you chose
 2. done: Other ideas for an outfit, change what you are doing, change for the evening only
 3. done: several stops, forecast keeps itself fresh, Fahrenheit, a week at home
-4. todo: type your clothes, add the photo later, paste and drop, several pieces from one photo
-5. todo: many photos at once with the kind guessed
-6. todo: edit the packing list, before you leave, coming home, weight
-7. todo: share as a picture or text, print, calendar, send the trip to a friend
+4. done: type your clothes, add the photo later, paste and drop, several pieces from one photo
+5. done: many photos at once with the kind guessed
+6. done: edit the packing list, before you leave, coming home, weight
+7. done: share as a picture or text, print, calendar, send the trip to a friend
 8. todo: more than one person, earlier trips, what you did not wear, today
 9. todo: storage safety and backup reminder
 10. todo: declutter, full check, README, private copy, live check
 
 ## Now
-Stage 4, adding clothes without photos: `src/clothes-text.js`, `bareSheet` and `itemSheet` in `src/app.js`.
+Stage 8, people and trips: `src/store.js`, `src/app.js`.
 
 ## Blocked
 Nothing.
 
 ## Run and test
-`npm test` (no internet), `node tools/use.mjs` (uses the app like a visitor, stand-in weather), `node tools/look.mjs` (three widths, screenshots in `out/look`). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.
+`npm test` (no internet), `node tools/use.mjs [part]` (uses the app like a visitor, stand-in weather and photo cutter, about 40 seconds), `node tools/look.mjs` (three widths, screenshots in `out/look`), `node tools/photos.mjs <folder>` (the real cutter on your own photos, slow). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.
