@@ -4,8 +4,11 @@ const run = async (mode, f) => { const d = await open(); return new Promise((ok,
 export const load = key => run('readonly', s => s.get(key));
 export const save = (key, v) => run('readwrite', s => s.put(v, key));
 export const drop = key => run('readwrite', s => s.delete(key));
+// Many changes in one step: all of them, or none when something goes wrong. A value can also be worked out from what was there.
+export const swap = (set, gone = []) => run('readwrite', s => { for (const [k, v] of set) if (typeof v === 'function') { const r = s.get(k); r.onsuccess = () => { const x = v(r.result); if (x) s.put(x, k); }; } else s.put(v, k); for (const k of gone) s.delete(k); return {}; });
+export const wipe = () => run('readwrite', s => s.clear());
 // Pictures behind the one on show: the photo as it was taken, its cut-out, and the ironed one. One record per piece, so nothing is ever lost by ironing.
-export const pics = { get: id => load('pics:' + id), put: (id, v) => save('pics:' + id, v), drop: id => run('readwrite', s => s.delete('pics:' + id)), ids: async () => (await run('readonly', s => s.getAllKeys())).filter(k => String(k).startsWith('pics:')).map(k => k.slice(5)) };
+export const pics = { get: id => load('pics:' + id), edit: (id, f) => swap([['pics:' + id, f]]), drop: id => run('readwrite', s => s.delete('pics:' + id)), ids: async () => (await run('readonly', s => s.getAllKeys())).filter(k => String(k).startsWith('pics:')).map(k => k.slice(5)) };
 
 // Photos added by hand stay on the device that added them; only the built-in pictures and the plan are shared.
 const slim = s => JSON.parse(JSON.stringify({ ...s, items: s.items.map(({ img, ...i }) => ({ ...i, img: img?.startsWith('data:') ? null : img })) }));

@@ -9,6 +9,6 @@
     "playwright-core": "^1.66.1"
   },
   "scripts": {
-    "test": "node tools/test.mjs"
+    "test": "node tools/test.mjs && node tools/account.mjs 200"
   }
 }

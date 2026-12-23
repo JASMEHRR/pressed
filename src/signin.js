@@ -1,0 +1,2 @@
+// Google sends people back to signin.html. This hands the answer to the app and leaves at once, so the one-time code does not stay in the address bar or the history.
+try { sessionStorage.setItem('pressed-back', location.href); location.replace('./'); } catch { addEventListener('DOMContentLoaded', () => { document.getElementById('say').textContent = 'This browser does not let sites keep anything, so signing in cannot work here. Try another browser.'; }); }
