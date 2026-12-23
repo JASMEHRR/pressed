@@ -48,3 +48,9 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **Packing list changes are remembered** for the next trip in `prefs.hide` and `prefs.set`, as "two more than suggested", so they still fit a longer trip.
 - **Bag weight is an estimate** from typical garment weights and says so. No airline limits are shown, because they change.
 - **A friend's link holds the place, dates and what is planned**, packed after the `#`, so it never reaches a server. Clothes and photos are never in it.
+- **Several people on one device, no accounts.** Each person has their own clothes, outfits, list and trips (`people` and one saved state each in `src/app.js`). A new person starts with a copy of the trip, and a change of trip asks whether it is for everyone.
+- **Earlier trips are kept, 60 at most.** Clothes and list changes are shared by all trips of a person. A reopened trip is planned again only when clothes were added or removed since.
+- **"Wore it" is only offered from the day itself.** After the trip the page says what stayed in the bag. No charts and no cost per wear.
+- **A backup holds everyone, every trip and the original photos.** Opening one saves the new wardrobe first and removes the old one after, and says beforehand what it replaces.
+- **The backup reminder is one line on the Wardrobe page** from five pieces on, and goes away for 60 days after a backup. No pop-ups.
+- **A saved copy that cannot be read is never overwritten.** It is kept under `rescue` and can be saved as a file.

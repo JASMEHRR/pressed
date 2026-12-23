@@ -1,5 +1,5 @@
 // Fresh copy when online, saved copy when not. Also adds the two headers that let the photo cutter use more than one core.
-const C = 'pressed-8', SHELL = ['./', 'style.css', 'fonts/familjen.woff2', 'fonts/figtree.woff2', ...['app', 'image', 'planner', 'units', 'plan-text', 'clothes-text', 'guess', 'share', 'weather', 'sample', 'store', 'cut', 'cut-worker', 'join', 'matte-worker', 'iron', 'ironed'].map(f => `src/${f}.js`)];
+const C = 'pressed-9', SHELL = ['./', 'style.css', 'fonts/familjen.woff2', 'fonts/figtree.woff2', ...['app', 'image', 'planner', 'units', 'plan-text', 'clothes-text', 'guess', 'share', 'weather', 'sample', 'store', 'cut', 'cut-worker', 'join', 'matte-worker', 'iron', 'ironed'].map(f => `src/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('pressed-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 const headers = r => { const h = new Headers(r.headers); h.set('cross-origin-opener-policy', 'same-origin'); h.set('cross-origin-embedder-policy', 'require-corp'); h.set('cross-origin-resource-policy', 'same-origin'); return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h }); };

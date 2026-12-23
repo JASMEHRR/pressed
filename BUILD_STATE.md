@@ -30,12 +30,12 @@
 5. done: many photos at once with the kind guessed
 6. done: edit the packing list, before you leave, coming home, weight
 7. done: share as a picture or text, print, calendar, send the trip to a friend
-8. todo: more than one person, earlier trips, what you did not wear, today
-9. todo: storage safety and backup reminder
+8. done: more than one person, earlier trips, what you did not wear, today
+9. done: storage safety and backup reminder
 10. todo: declutter, full check, README, private copy, live check
 
 ## Now
-Stage 8, people and trips: `src/store.js`, `src/app.js`.
+Stage 10: look at every screen again, cut what is not needed, then README, private copy, live check.
 
 ## Blocked
 Nothing.

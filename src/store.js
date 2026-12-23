@@ -3,6 +3,7 @@ const DB = 'pressed', open = () => new Promise((ok, no) => { const r = indexedDB
 const run = async (mode, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => { d.close(); ok(r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; }); };
 export const load = key => run('readonly', s => s.get(key));
 export const save = (key, v) => run('readwrite', s => s.put(v, key));
+export const drop = key => run('readwrite', s => s.delete(key));
 // Pictures behind the one on show: the photo as it was taken, its cut-out, and the ironed one. One record per piece, so nothing is ever lost by ironing.
 export const pics = { get: id => load('pics:' + id), put: (id, v) => save('pics:' + id, v), drop: id => run('readwrite', s => s.delete('pics:' + id)), ids: async () => (await run('readonly', s => s.getAllKeys())).filter(k => String(k).startsWith('pics:')).map(k => k.slice(5)) };
 
