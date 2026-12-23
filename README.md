@@ -23,7 +23,7 @@ What was built and what was left out on purpose is in `DECISIONS.md`.
 ## How it decides
 1. `src/weather.js` gets the temperature hour by hour: the live forecast up to about two weeks ahead, or the average of the last three years on the same dates.
 2. `src/plan-text.js` reads a pasted plan ("Fri 25, 7 PM Dinner") into timed activities with simple rules. No AI.
-3. `src/planner.js` splits each day into parts, works out how warm the outfit must be, and picks clothes. Warmth uses clo values rounded from the ISO 9920 and ASHRAE 55 garment tables. Puffer, coat and leather are estimates.
+3. `src/planner.js` splits each day into parts, works out how warm the outfit must be, and picks clothes. Warmth uses clo values rounded from the ISO 9920 and ASHRAE 55 garment tables. Puffer, coat and leather are estimates. `src/bag.js` decides what goes in the bag and what is worn on the way, and what it weighs.
 4. It also scores colours, formality and how many pieces you carry. Outfits use only what you added. Anything that would help becomes a question.
 
 ## Photos

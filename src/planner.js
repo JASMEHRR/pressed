@@ -5,7 +5,7 @@ import { hsl } from './image.js';
 import { ACTS } from './plan-text.js';
 import { degU as deg, span as between } from './units.js';
 export { ACTS };
-export const TYPES = { // g is a typical weight in grams, for the bag estimate
+export const TYPES = { // g is the weight in grams of a plain piece in size M, see bag.js
   tee: { label: 'T-shirt', slot: 'top', clo: 0.09, smart: 0.8, g: 160 }, tank: { label: 'Vest or tank', slot: 'top', clo: 0.06, smart: 0.3, g: 110 }, polo: { label: 'Polo', slot: 'top', clo: 0.17, smart: 1.4, g: 210 },
   shirt: { label: 'Shirt or blouse', slot: 'top', clo: 0.22, smart: 1.9, g: 230 }, kurta: { label: 'Kurta', slot: 'top', clo: 0.24, smart: 1.8, g: 280 }, longsleeve: { label: 'Long-sleeve top', slot: 'top', clo: 0.2, smart: 0.9, g: 210 },
   dress: { label: 'Dress or jumpsuit', slot: 'onepiece', clo: 0.33, smart: 1.6, g: 320 }, saree: { label: 'Saree, lehenga or suit set', slot: 'onepiece', clo: 0.5, smart: 2, g: 800 },
@@ -73,7 +73,13 @@ export function planTrip(items, days, events = [], opt = {}) {
   if (!opt.own) return win;
   const find = id => items.find(i => i.id === id); // a piece somebody wants to take always gets a day
   for (const i of items.filter(i => i.must && !wornOn(win.days).has(i.id))) { const b = fitIn(i, win.days, l => l.wear.map(find).filter(Boolean)); if (b) putOn(win.days[b.di], b.li, i, b.out, find); }
+  if (!opt.home) leatherRides(win.days, items, new Set((opt.keep || []).map(k => k.date + k.when)));
   return { ...win, asks: asksFrom(planTrip(items, days, events, { ...opt, own: false }), items) };
+}
+// Folded leather creases, so a leather jacket that comes along is on somebody for the way there and back, see bag.js. Then it is also the jacket of the first and the last outfit. Not in the rain, not where somebody chose (`held`), and never in place of a piece they want to wear and have no other day for.
+function leatherRides(days, items, held) {
+  const on = wornOn(days), hide = items.find(i => i.type === 'leather' && on.has(i.id)), other = id => { const i = items.find(x => x.id === id); return i && slotOf(i) === 'outer' && !(i.must && days.flatMap(d => d.looks).filter(l => l.wear.includes(id)).length < 2); }; if (!hide) return;
+  for (const [d, l] of [[days[0], days[0].looks[0]], [days.at(-1), days.at(-1).looks.at(-1)]]) { if (!l || held.has(d.date + l.when) || (l.rain || 0) >= 50 || l.wear.includes(hide.id)) continue; const k = l.wear.findIndex(other); if (k >= 0) l.wear[k] = hide.id; }
 }
 // Changes as little as possible: days that are not `free` keep their outfits, unless a piece is now worn more often than it can be.
 export function planAround(items, days, events, opt, free) {
@@ -211,11 +217,6 @@ export function verdict(i, look, others, worn = []) { // how a piece would do in
   if (look.acts.some(a => ACTS[a]?.cover) && ['shorts', 'tank'].includes(i.type)) bad.push('temples ask for covered knees and shoulders');
   if (worn.length >= wears(i)) bad.push('already worn by then'); if ((look.rain || 0) >= 50 && i.type === 'leather') bad.push('rain is bad for leather');
   return { ok: !bad.length, s: bad.length * 2 + Math.abs(over) + (1 - h), text: bad.length ? bad[0][0].toUpperCase() + bad[0].slice(1) : h > 0.9 ? 'Right warmth, colours work' : 'Right warmth' };
-}
-// The jacket or shoes to travel in: the heaviest in the bag, and what of the first outfit goes into the bag instead. Nothing when it saves little.
-export function forTheRoad(packs, worn) {
-  let best = null; for (const i of packs) { const s = slotOf(i), not = worn.find(w => slotOf(w) === s), save = T(i).g - (not ? T(not).g : 0); if ((s === 'outer' || s === 'shoes') && save >= (not ? 400 : 700) && !(best?.save >= save)) best = { wear: i, not, save }; }
-  return best;
 }
 export function why(look, wear, day, days, name) {
   const out = [], lay = wear.filter(isLayer), solo = lay.find(i => slotOf(i) === 'mid' && !wear.some(x => ['top', 'onepiece'].includes(slotOf(x)))), extra = lay.filter(i => i !== solo), t = look.when === 'Day' ? look.warm : look.cold, span = look.when === 'Day' && look.warm - look.cold > 1 ? between(look.cold, look.warm) : deg(t), wind = look.wind && look.acts.includes('ride') ? ' and wind on the ride' : look.wind && look.acts.includes('boat') ? ' and cooler on the water' : '', short = needOf(look) - clo(wear), chilly = short > 0.45 ? 'cold' : 'cool'; // short: how much warmth is missing, 0.055 for each degree

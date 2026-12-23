@@ -8,4 +8,8 @@ export const setUnits = (choice, lang = globalThis.navigator?.language || '', pl
 export const num = t => Math.round(units.f ? t * 9 / 5 + 32 : t);
 export const deg = t => `${num(t)}°`, degU = t => `${num(t)}°${units.f ? 'F' : 'C'}`, span = (a, b) => (num(a) === num(b) ? degU(a) : `${num(a)} to ${degU(b)}`);
 export const toC = t => (units.f ? (t - 32) * 5 / 9 : t);
+// One piece: whole grams, or ounces. `ofPiece` turns what somebody typed back into grams.
+export const piece = g => Math.round(units.f ? g / 28.35 : g), unit = () => (units.f ? 'oz' : 'g'), ofPiece = v => Math.round(units.f ? v * 28.35 : v);
+// Rounded the way it is shown, so that parts on screen always add up to the total next to them.
+export const even = g => { const step = units.f ? 45.36 : 100; return Math.round(g / step) * step; };
 export const weight = g => (units.f ? `${(g / 453.6).toFixed(1)} lb` : `${(g / 1000).toFixed(1)} kg`);

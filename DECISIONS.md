@@ -46,7 +46,9 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **A typed list can hold anything.** Clothes become pieces, the rest goes to the packing list.
 - **No Android share target.** It only works for people who installed the app, and picking many photos at once already covers it.
 - **Packing list changes are remembered** for the next trip in `prefs.hide` and `prefs.set`, as "two more than suggested", so they still fit a longer trip.
-- **Bag weight is an estimate** from typical garment weights and says so. No airline limits are shown, because they change.
+- **Bag weight is an estimate** and says so. A plain piece in size M has a typical weight. Words in its name about the cut and the cloth (baggy, corduroy, faux leather), and the size somebody wears, move it. Where a maker prints the weight the guess is close: baggy jeans of 800 g come out at 780. The rest of the list and the bag itself are added, because the scale at the airport weighs those too. Anybody can type a real weight, and that always counts first. No airline is named, only that 7 to 10 kg is common, because the rules change. See `src/bag.js`.
+- **What somebody travels in is not in the bag.** The first outfit hangs next to the case and does not land in it, and the last one on the way home. It does not count as weight.
+- **A leather jacket is never packed.** Folded leather creases, faux leather too. If it comes along it is worn there and back, and it is the jacket of the first and the last outfit unless somebody chose another one. Asked for by the owner. To undo, drop `hide` in `journey()` and `leatherRides()` in `src/planner.js`.
 - **A friend's link holds the place, dates and what is planned**, packed after the `#`, so it never reaches a server. Clothes and photos are never in it.
 - **Several people on one device.** Each person has their own clothes, outfits, list and trips (`people` and one saved state each in `src/app.js`). A new person starts with a copy of the trip, and a change of trip asks whether it is for everyone.
 - **Earlier trips are kept.** From 60 on, a new one takes the place of the oldest. Two devices put together can have more, and then none is dropped. Clothes and list changes are shared by all trips of a person. A reopened trip is planned again only when clothes were added or removed since.
@@ -58,7 +60,7 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **The shared picture draws each piece of a day once** and says when a jacket goes on. It used to stop at two outfits a day, so a third one was missing.
 - **Lamp light is taken out of new photos** (`daylight` in `src/image.js`). It is measured from pale things around the garment, removes yellow only, and only two thirds of it. On the 12 test photos the right colour name went from 8 to 11. To undo, drop the call in `finish`.
 - **Changing a jacket or sweater changes it for the whole day**, unless one part of the day is picked in the same box.
-- **The travel tip is a swap.** When the first outfit already has a jacket, the tip says which one to wear instead and counts only the difference (`forTheRoad` in `src/planner.js`).
+- **The travel tip is a swap.** When the first outfit already has a jacket, the tip says which one to wear instead and counts only the difference (`journey` in `src/bag.js`).
 - **The line under an outfit admits when it is too thin.** A sweater is called warm enough only when it is within about 4 degrees of what the hour needs, otherwise it says cool or cold and that a layer would help (`why` in `src/planner.js`).
 - **Left out on purpose:** a social feed, shopping links, cost per wear, AI try-on, live shared lists, sports outfits, splitting between two bags. Each adds a screen, and hardly anybody asked for them. Accounts were on this list until the owner asked for a login, see below.
 

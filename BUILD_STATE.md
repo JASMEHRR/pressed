@@ -34,10 +34,11 @@
 9. done: storage safety and backup reminder
 10. done: one picture per outfit, shorter pages, lamp light taken out of photos, README, private copy, live check
 11. done, one part unverified: an optional login with Google, the same wardrobe on every device. Live on https://pressed-wardrobe.vercel.app with the Firebase project `pressed-wardrobe`. Rules, saving, reading and deleting were tried against the real database. Unverified: a whole sign-in by a real person, because only the owner of a Google account can do that
-12. doing: jackets that are worn and never folded into the bag, and weights by cut and material instead of one number for each kind
+12. done: what somebody travels in stays out of the case, a leather jacket always does, and weights by cut, cloth and size with a sheet to type real ones
+13. todo: adding a piece from the tag or the shop's page, if something free really works for clothes
 
 ## Now
-Stage 12.
+Stage 13: find out what works before building anything.
 
 ## Blocked
 One real sign-in by the owner on the live site. After that: look at what Google hands over (only the email address is asked for), and check that the consent screen lets in people from outside.
