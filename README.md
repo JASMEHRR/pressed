@@ -4,7 +4,7 @@ Enter where you are going, your dates and your plan. Pressed gives you an outfit
 
 Live: https://pressed-wardrobe.vercel.app/
 
-- Free, no login. Clothes, photos and plans stay in your browser, unless you tap Iron it on a piece.
+- Free, and no sign-in needed. Clothes, photos and plans then stay in your browser, unless you tap Iron it on a piece. Sign in with Google if you want the same wardrobe on every phone and laptop.
 - Weather comes from [Open-Meteo](https://open-meteo.com). Only the place name, its coordinates and your dates are sent.
 - No build step: plain HTML, CSS and JavaScript modules.
 
@@ -16,6 +16,7 @@ Live: https://pressed-wardrobe.vercel.app/
 - **Sharing:** a picture of the outfits, plain text, a calendar file with a reminder to pack, print, or a link that gives a friend the same trip to plan with their own clothes.
 - **More than one person** on a device, earlier trips, and what you wore against what stayed in the bag.
 - **Backups** in one file, with everyone, every trip and the original photos.
+- **An optional account.** The same clothes, trips and lists on every device, also after changes on two of them without internet.
 
 What was built and what was left out on purpose is in `DECISIONS.md`.
 
@@ -49,10 +50,20 @@ Iron it sends one cut-out, never the room behind it, to a free public [Hugging F
 - Without an account you get a few tries a day. A free Hugging Face read token gives more. It stays in your browser and goes only to huggingface.co, which swaps it for a one-day pass for that one Space.
 - The colours are matched back to your photo, and a picture that no longer looks like the same garment is refused.
 
+## Signing in
+It is optional. `src/config.js` names the Firebase project behind it, and with an empty key there is no login and nothing else changes. The copy on GitHub Pages has none, because a login belongs to one address.
+- Google says who somebody is, and a private box in Firestore keeps what they have. Plain requests, no library (`src/cloud.js`). The page Google sends people back to is `signin.html`.
+- One packed document per person holds clothes, trips and lists. Every cut-out is a document of its own, named after a hash of the picture. The full photos never leave the device.
+- `src/merge.js` puts two devices together, starting from the copy both last agreed on. What changed on one side is taken from that side, and a piece that was removed on one device but changed on the other stays.
+- `src/sync.js` decides when to fetch and send. It never counts something as removed only because a copy is missing or old, and it waits while somebody is in the middle of something.
+- `firestore.rules` lets nobody but the Google login a box belongs to open it.
+- For a copy of your own: make a Firebase project, switch on Google sign-in with `https://your.address/signin.html` as a redirect address, add `your.address` to the authorised domains, make a Firestore database, deploy the rules and indexes, and fill in `src/config.js`.
+
 ## Run it
 Serve the folder with any static server.
-- `npm test` checks the planner, the list reader, sharing, the cut-out joining and the ironing client. No internet needed.
-- `node tools/use.mjs [part ...]` uses the app like a visitor at phone and desktop size, with stand-ins for the weather and the photo cutter.
+- `npm test` checks the planner, the list reader, sharing, the cut-out joining, the ironing client, and joining two devices. No internet needed.
+- `node tools/account.mjs [stories] [first]` runs many random stories with 2 or 3 devices, dropped lines and closed tabs, and checks that nothing is lost.
+- `node tools/use.mjs [part ...]` uses the app like a visitor at phone and desktop size, with stand-ins for the weather, the photo cutter and Google.
 - `node tools/look.mjs` opens every page at three widths and saves screenshots.
 - `node tools/photos.mjs <folder>` runs the real photo cutter on your own photos.
 

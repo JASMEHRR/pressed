@@ -1,0 +1,9 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "users", "fieldPath": "z", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "v", "indexes": [] },
+    { "collectionGroup": "pics", "fieldPath": "b", "indexes": [] },
+    { "collectionGroup": "pics", "fieldPath": "t", "indexes": [] }
+  ]
+}

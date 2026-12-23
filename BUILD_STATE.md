@@ -33,12 +33,13 @@
 8. done: more than one person, earlier trips, what you did not wear, today
 9. done: storage safety and backup reminder
 10. done: one picture per outfit, shorter pages, lamp light taken out of photos, README, private copy, live check
+11. doing: an optional login with Google, the same wardrobe on every device. Written and tried with a stand-in for Google (`tools/cloud.mjs`), on the branch `login`
 
 ## Now
-Finished. Nothing is in progress.
+Stage 11: security review and code review of the branch, then the real project.
 
 ## Blocked
-Nothing.
+The owner has to say yes to a new free Firebase project for Pressed with Google sign-in. After that: create it, a Firestore database in Mumbai, deploy `firestore.rules` and the indexes, add the live address to the authorised domains and the redirect addresses, fill in `src/config.js`, one real sign-in by the owner, merge into `main`.
 
 ## Run and test
 `npm test` (no internet), `node tools/use.mjs [part]` (uses the app like a visitor, stand-in weather and photo cutter, about a minute), `node tools/look.mjs` (three widths, screenshots in `out/look`), `node tools/photos.mjs <folder>` (the real cutter on your own photos, slow). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.

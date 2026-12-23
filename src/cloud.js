@@ -27,7 +27,8 @@ async function show(acc, fresh) {
   if (!fresh && pass?.uid === acc.uid && pass.until > Date.now()) return pass.id;
   try { const r = await call(`https://securetoken.googleapis.com/v1/token?key=${CLOUD.key}`, { form: true, body: { grant_type: 'refresh_token', refresh_token: acc.refresh } }); if (r.user_id !== acc.uid) throw fail('again'); acc.refresh = r.refresh_token || acc.refresh; return remember(acc.uid, r.id_token, r.expires_in); } catch (e) { throw /USER_NOT_FOUND/.test(e.word) ? fail('gone') : e.status === 400 ? fail('again') : e; }
 }
-const signedInAt = async acc => { try { return JSON.parse(atob((await show(acc)).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).auth_time * 1000 || 0; } catch (e) { if (e.kind) throw e; return 0; } };
+// Google wants a login of the last few minutes before an account can be deleted. Both times come from Google, so a wrong clock on this device does not matter.
+export async function recent(acc) { const t = await show(acc, true); try { const { iat, auth_time } = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return iat - auth_time < 240; } catch { return false; } }
 
 // ---- what ----
 const b64 = async buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s); };
@@ -38,7 +39,7 @@ export function box(acc) {
   const ask = async (path, body) => { const go = async fresh => call(DATA + path, { body, pass: await show(acc, fresh) }); try { return await go(); } catch (e) { if (e.status === 401) return go(true).catch(e => { throw e.status === 401 ? fail('again') : e; }); throw e; } };
   const write = writes => ask(':commit', { writes });
   return {
-    async pull() { try { const r = await ask(mine); return { time: r.updateTime, doc: { ...(await unpack(r.fields.z.bytesValue)), v: +r.fields.v.integerValue } }; } catch (e) { if (e.status === 404) return null; throw e; } },
+    async pull() { const r = (await ask(':batchGet', { documents: [ROOT + mine] }))[0].found; return r ? { time: r.updateTime, doc: { ...(await unpack(r.fields.z.bytesValue)), v: +r.fields.v.integerValue } } : null; },
     async get(ids, say) { const got = new Map(); for (let i = 0; i < ids.length; i += 8) { say(`Getting your clothes: ${i} of ${ids.length}`); for (const { found: f } of await ask(':batchGet', { documents: ids.slice(i, i + 8).map(name) })) if (f) got.set('#' + f.name.split('/').at(-1), `data:${f.fields.t.stringValue};base64,${f.fields.b.bytesValue}`); } return got; },
     async send(list, say) { let k = 0; while (k < list.length) { say(`Saving your clothes: ${k} of ${list.length}`); const some = []; for (let n = 0; k < list.length && some.length < 40 && (!n || n + list[k][1].length < 3e6); k++) { const [id, src] = list[k], [, t, b] = /^data:([\w/]+);base64,(.+)$/.exec(src); n += src.length; some.push({ update: { name: name(id), fields: { t: { stringValue: t }, b: { bytesValue: b } } } }); } await write(some); } },
     // Only when nobody else has saved in between. Gives back null then.
@@ -48,11 +49,10 @@ export function box(acc) {
     },
   };
 }
-// Google wants a login of the last few minutes before an account can be deleted.
-export const recent = async acc => Date.now() - await signedInAt(acc) < 24e4;
+// The list goes first, so another device sees at once that the account is gone. Safe to start again when it stopped halfway.
 export async function remove(acc) {
-  const mine = `/users/${acc.uid}`, ask = async (path, body) => call(DATA + path, { body, pass: await show(acc) });
+  const mine = `/users/${acc.uid}`, ask = async (path, body) => call(DATA + path, { body, pass: await show(acc) }); await ask(':commit', { writes: [{ delete: ROOT + mine }] });
   for (;;) { const { documents: l } = await ask(`${mine}/pics?pageSize=200&mask.fieldPaths=t`); if (!l?.length) break; await ask(':commit', { writes: l.map(d => ({ delete: d.name })) }); }
-  await ask(':commit', { writes: [{ delete: ROOT + mine }] }); await call(`${WHO}delete?key=${CLOUD.key}`, { body: { idToken: await show(acc) } }); pass = null;
+  await call(`${WHO}delete?key=${CLOUD.key}`, { body: { idToken: await show(acc) } }); pass = null;
 }
 export const forget = () => { pass = null; keep.drop(); };

@@ -1,0 +1,25 @@
+rules_version = '2';
+// Everybody has one box, and only the Google login it belongs to can open it. Nothing else in this database can be read or written from outside.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function mine(uid) {
+      return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    // The wardrobe: v is its version, z is everything except pictures, packed.
+    match /users/{uid} {
+      allow get, delete: if mine(uid);
+      allow create, update: if mine(uid)
+        && request.resource.data.keys().hasOnly(['v', 'z']) && request.resource.data.keys().hasAll(['v', 'z'])
+        && request.resource.data.v is int && request.resource.data.v >= 1 && request.resource.data.v <= 99
+        && request.resource.data.z is bytes && request.resource.data.z.size() <= 900000;
+      // One cut-out picture each. t is its kind, b the picture, and the name is worked out from the picture.
+      match /pics/{pic} {
+        allow read, delete: if mine(uid);
+        allow create, update: if mine(uid) && pic.matches('^[0-9a-f]{32}$')
+          && request.resource.data.keys().hasOnly(['t', 'b']) && request.resource.data.keys().hasAll(['t', 'b'])
+          && request.resource.data.t in ['image/webp', 'image/png', 'image/jpeg']
+          && request.resource.data.b is bytes && request.resource.data.b.size() <= 500000;
+      }
+    }
+  }
+}

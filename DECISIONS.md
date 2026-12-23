@@ -48,7 +48,7 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **Packing list changes are remembered** for the next trip in `prefs.hide` and `prefs.set`, as "two more than suggested", so they still fit a longer trip.
 - **Bag weight is an estimate** from typical garment weights and says so. No airline limits are shown, because they change.
 - **A friend's link holds the place, dates and what is planned**, packed after the `#`, so it never reaches a server. Clothes and photos are never in it.
-- **Several people on one device, no accounts.** Each person has their own clothes, outfits, list and trips (`people` and one saved state each in `src/app.js`). A new person starts with a copy of the trip, and a change of trip asks whether it is for everyone.
+- **Several people on one device.** Each person has their own clothes, outfits, list and trips (`people` and one saved state each in `src/app.js`). A new person starts with a copy of the trip, and a change of trip asks whether it is for everyone.
 - **Earlier trips are kept, 60 at most.** Clothes and list changes are shared by all trips of a person. A reopened trip is planned again only when clothes were added or removed since.
 - **"Wore it" is only offered from the day itself.** After the trip the page says what stayed in the bag. No charts and no cost per wear.
 - **A backup holds everyone, every trip and the original photos.** Opening one saves the new wardrobe first and removes the old one after, and says beforehand what it replaces.
@@ -60,4 +60,19 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **Changing a jacket or sweater changes it for the whole day**, unless one part of the day is picked in the same box.
 - **The travel tip is a swap.** When the first outfit already has a jacket, the tip says which one to wear instead and counts only the difference (`forTheRoad` in `src/planner.js`).
 - **The line under an outfit admits when it is too thin.** A sweater is called warm enough only when it is within about 4 degrees of what the hour needs, otherwise it says cool or cold and that a layer would help (`why` in `src/planner.js`).
-- **Left out on purpose:** a social feed, shopping links, cost per wear, AI try-on, accounts and cloud sync, live shared lists, sports outfits, splitting between two bags. Each adds a screen or a login, and hardly anybody asked for them.
+- **Left out on purpose:** a social feed, shopping links, cost per wear, AI try-on, live shared lists, sports outfits, splitting between two bags. Each adds a screen, and hardly anybody asked for them. Accounts were on this list until the owner asked for a login, see below.
+
+## The login (23 Dec 2026)
+Asked for by the owner: a login, with Google.
+- **It is optional.** Everything works without one, as before. The login code is only loaded where a login exists. Undo: empty `key` in `src/config.js`.
+- **Google only, no passwords.** Nothing to forget, nothing to leak, no emails to send.
+- **Its own free Firebase project.** Not shared with another app, so a mistake in one cannot open the other. The free plan has no card, so it can run out for a day but never cost money: about 50,000 reads and 20,000 writes a day, and 1 GB in all.
+- **No Firebase library.** It would need a popup, and the headers that make photo cutting fast block those. So the whole page goes to Google and comes back to `signin.html`, and six kinds of plain requests do the rest. What somebody had typed about a trip is still there afterwards.
+- **The full photos stay on the device.** They show the room. Only the cut-outs go up, so an account also stays small. The backup file still has everything.
+- **This device wins when two devices changed the same thing**, but nothing that was added is dropped, and a change beats a removal.
+- **A device with clothes on it asks before it is put together with an account.** "Not now" signs out again and changes nothing.
+- **Signing out clears the device**, because it may not be the owner's. "Keep a copy here" is next to it, and comes first when the last changes are not saved yet.
+- **Clear everything also empties the account**, and says so. Deleting the account leaves the device as it is.
+- **Something new from another device waits** while a window is open, a form is half filled in, or Undo is still offered.
+- **The copy on GitHub Pages and the owner's private copy have no login.**
+- **A stricter content policy** in `vercel.json` says which servers the page may talk to, now that a sign-in is kept in the browser. `tools/serve.mjs` sends the same headers in the checks.

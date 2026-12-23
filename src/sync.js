@@ -15,7 +15,8 @@ export function canon(d) {
 // What this device has, with an id in place of every picture. `at` finds the picture again.
 let seen = new Map(); // ids of the pictures on show, so each is worked out once
 export async function describe(dev) {
-  const { list, all } = await dev.folk(), folk = all.map(x => ({ ...x, state: clean(x.state, s => s) })), n = dev.edits(), at = new Map(), big = new Set(), now = new Map(), w = {}, pics = {}, gens = { list: list || '' }; // from the copy on, changes on screen no longer matter here
+  let n, got; do { n = dev.edits(); got = await dev.folk(); } while (dev.edits() !== n);
+  const { list, all } = got, folk = all.map(x => ({ ...x, state: clean(x.state, s => s) })), at = new Map(), big = new Set(), now = new Map(), w = {}, pics = {}, gens = { list: list || '' }; // from the copy on, changes on screen no longer matter here
   const id = async (src, show) => { if (!safeImg(src)?.startsWith('data:')) return ref(src); if (src.length > MAX * 4 / 3 + 40) big.add(src); const h = now.get(src) || seen.get(src) || await hash(src); if (show) now.set(src, h); at.set(h, src); return h; };
   for (const { key, state: s } of folk) { gens[key] = s.gen || ''; const items = []; for (const i of s.items) { items.push({ ...i, img: await id(i.img, true) }); const r = await dev.record(i.id), p = r ? pair({ real: await id(r.real), ironed: await id(r.ironed) }) : {}; if (Object.keys(p).length) pics[i.id] = p; } w[key] = plain({ ...s, items }); }
   seen = now; return { doc: { v: 1, people: folk.length > 1 ? folk.map(({ key, name }) => ({ key, name })) : [], w, pics }, at, big: [...big], n, gens };
@@ -25,19 +26,18 @@ const settle = ({ doc, redo }) => ({ ...doc, w: Object.fromEntries(Object.entrie
 const each = (doc, f) => ({ ...doc, w: Object.fromEntries(Object.entries(doc.w).map(([k, s]) => [k, { ...s, items: s.items.map(i => ({ ...i, img: f(i.img) })) }])), pics: Object.fromEntries(Object.entries(doc.pics).map(([k, p]) => [k, pair(Object.fromEntries(Object.entries(p).map(([n, v]) => [n, f(v)])))]).filter(([, p]) => Object.keys(p).length)) });
 const any = d => Object.values(d.w).some(s => !blank(s));
 
-// One round. acc is { uid, base, time, gens, tried }: base is what device and account last agreed on, time says which version of the account that was, tried is a save that may or may not have arrived.
+// One round. acc is { uid, sure, base, time, gens, tried }: sure means somebody said yes to putting two wardrobes together, base is what device and account last agreed on, time says which version of the account that was, tried is a save that may or may not have arrived.
 // Every wardrobe that comes from the account carries a mark, its gen. One with another mark was not made from base, like the copy in a tab that slept through a change. Then nothing it lacks counts as removed.
 // Gives back 'ok', 'new' when this device got something, 'wait' when somebody is in the middle of something, 'no' when two wardrobes should not be put together, 'gone' when the account was deleted.
 export async function run({ acc, box, dev, ask, say = () => {} }) {
-  let sure = false;
   for (let turn = 0; turn < 9; turn++) {
     const me = await describe(dev), still = () => dev.edits() === me.n && dev.calm(); if (me.big.length) { await dev.shrink(me.big, MAX); continue; }
-    const far = await box.pull(); if (!far && acc.base) return 'gone'; if (far?.doc.v > 1) throw Object.assign(new Error('made by a newer version'), { kind: 'old' });
+    const far = await box.pull(); if (!far && acc.base) return 'gone'; if (far?.doc.v > 1) throw Object.assign(new Error('This page is an older version than your wardrobe. Reload it to carry on.'), { kind: 'old' });
     if (acc.tried && far?.doc.log?.includes(acc.tried.mark)) Object.assign(acc, { base: acc.tried.doc, gens: acc.tried.gens, time: null }); // the last save did arrive, only its answer got lost
     const b = acc.base ? { ...acc.base, w: Object.fromEntries(Object.entries(acc.base.w).filter(([k]) => (k in me.doc.w ? me.gens[k] === (acc.gens?.[k] || '') : me.gens.list === (acc.gens?.list || '')))) } : undefined;
     const T = far ? canon(far.doc) : EMPTY; if (far && far.time === acc.time && same(me.doc, b)) return 'ok';
     const doc = settle(merge(b, me.doc, T)), want = refs(doc), there = refs(T), up = !far || !same(doc, T), down = !same(doc, me.doc);
-    if (up && !b && !sure && any(me.doc) && any(T)) { if (!(await ask(me.doc, T))) return 'no'; sure = true; }
+    if (up && !b && !acc.sure && any(me.doc) && any(T)) { if (!(await ask(me.doc, T))) return 'no'; acc.sure = 1; await dev.keep(acc); } // asked once, even when the line drops right after
     if (down && !dev.calm()) return 'wait';
     const need = [...want].filter(x => !me.at.has(x)), got = need.length ? await box.get(need, say) : new Map(); for (const [k, src] of got) if (!safeImg(src) || await hash(src) !== k) got.delete(k);
     if (turn < 3 && need.some(x => !got.has(x)) && (await box.pull())?.time !== far?.time) continue; // somebody replaced it a moment ago
@@ -56,5 +56,5 @@ export async function run({ acc, box, dev, ask, say = () => {} }) {
     }
     Object.assign(acc, { base: doc, gens: me.gens, time, tried: null }); await dev.keep(acc); return 'ok';
   }
-  throw Object.assign(new Error('too many changes at once'), { kind: 'busy' });
+  throw Object.assign(new Error('Too much changed at once. It is tried again in a moment.'), { kind: 'busy' });
 }
