@@ -39,6 +39,8 @@ BiRefNet lite is not used alone because it cannot know which thing you mean. On 
 | SlimSAM with the new clean-up (phones) | 8.8% |
 | Both together (computers) | 6.2% |
 
+Lamp light is measured from the pale things around the garment and mostly taken out, so grey cloth stays grey and blue jeans stay blue.
+
 You can still tap to fix a cut, or trace by hand. The original photo is kept, so a cut-out can be fixed later.
 
 ### Iron it

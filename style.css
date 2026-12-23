@@ -76,7 +76,7 @@ button, input, select { font: inherit; color: inherit } a { color: var(--link) }
 .pieces { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 16px } .pieces button { background: none; border: 0; padding: 8px 0; min-height: 44px; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--link); text-underline-offset: 4px } .pieces small { font-size: 14px; color: var(--soft) } .pieces .plus { color: var(--link); font-weight: 600 }
 
 .flat.bare { aspect-ratio: 1 / .8 } .bare .g { height: 74% } .bare .g.bottom { top: 4%; height: 94% } .bare.u1 .g:first-child { height: 84% } .bare.u2 .g:first-child { height: 72% } .bare.u2 .g:nth-child(2) { top: 36%; height: 58% } .bare.u2 .bottom, .bare.u3 .bottom { top: 8%; height: 90% } .bare.u3 .g:first-child { height: 62% } .bare.u3 .g:nth-child(2) { height: 50% } .bare.u3 .g:nth-child(3) { top: 52%; height: 46% }
-.more .btn { margin-top: 12px } @media (max-width: 640px) { .more .looks { grid-template-columns: 1fr 1fr; gap: 30px 16px } .more .look { display: flex; flex-direction: column } .more .look p { font-size: 15px } .more .btn { margin-top: auto; padding-inline: 10px } .more .look p:last-of-type { padding-bottom: 12px } }
+.more .btn { margin-top: 12px } @media (max-width: 640px) { .outfit .flat.bare.u1 { aspect-ratio: 1 / .66 } } @media (max-width: 640px) { .more .looks { grid-template-columns: 1fr 1fr; gap: 30px 16px } .more .look { display: flex; flex-direction: column } .more .look p { font-size: 15px } .more .btn { margin-top: auto; padding-inline: 10px } .more .look p:last-of-type { padding-bottom: 12px } }
 
 /* what can be done with an outfit */
 .look h3 { display: flex; gap: 4px; align-items: start } .pen { flex: none; width: 44px; height: 44px; margin: -11px 0 -9px; border: 0; background: none; border-radius: 50%; cursor: pointer; color: var(--link) } .pen svg { width: 20px; height: 20px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round } .pen:hover { background: var(--sun) }
@@ -86,7 +86,7 @@ select { min-height: 46px; width: 100%; border: 2px solid var(--line); border-ra
 
 /* pieces to add stay smaller than the real clothes */
 .g:has(.noimg) { scale: .74 } .u1 .g:first-child:has(.noimg) { scale: .7; transform-origin: 60% 40% } .g.shoes:has(.noimg) { scale: 1 } .u3 .g:has(.noimg) { scale: .86 }
-@media (min-width: 720px) { .looks > :only-child { max-width: none; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 48px; align-items: center } .looks > :only-child .look { max-width: 560px } .looks > :only-child h3 { font-size: 23px } }
+@media (min-width: 720px) { .looks > .outfit:only-child { max-width: none; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 48px; align-items: center } .looks > .outfit:only-child .look { max-width: 560px } .looks > .outfit:only-child h3 { font-size: 23px } }
 
 /* repeat and leave */
 .rep { background: var(--haldi); color: #2a0a1a; padding-block: clamp(32px, 5vw, 60px) } .rep .in { display: grid; gap: 10px } .rep ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px } .rep li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start } .rep .pic { height: 138px } .rep img { width: 100%; height: 100%; object-fit: contain }

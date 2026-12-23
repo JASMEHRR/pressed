@@ -55,3 +55,8 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **The backup reminder is one line on the Wardrobe page** from five pieces on, and goes away for 60 days after a backup. No pop-ups.
 - **A saved copy that cannot be read is never overwritten.** It is kept under `rescue` and can be saved as a file.
 - **One picture per outfit.** When the evening uses the same clothes, the day shows them once with both times beside it. The phone page of the example trip went from 9,600 to 7,200 pixels.
+- **The shared picture draws each piece of a day once** and says when a jacket goes on. It used to stop at two outfits a day, so a third one was missing.
+- **Lamp light is taken out of new photos** (`daylight` in `src/image.js`). It is measured from pale things around the garment, removes yellow only, and only two thirds of it. On the 12 test photos the right colour name went from 8 to 11. To undo, drop the call in `finish`.
+- **Changing a jacket or sweater changes it for the whole day**, unless one part of the day is picked in the same box.
+- **The line under an outfit admits when it is too thin.** A sweater is called warm enough only when it is within about 4 degrees of what the hour needs, otherwise it says cool or cold and that a layer would help (`why` in `src/planner.js`).
+- **Left out on purpose:** a social feed, shopping links, cost per wear, AI try-on, accounts and cloud sync, live shared lists, sports outfits, splitting between two bags. Each adds a screen or a login, and hardly anybody asked for them.

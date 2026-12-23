@@ -98,6 +98,23 @@ export function defringe(rgba, w, h, r = 3) {
   }
   return rgba;
 }
+// Lamp light leaves a photo a little yellow: grey cloth turns beige and blue cloth turns grey. The palest things around the garment (a sheet, a wall, the floor) show how yellow.
+// Only yellow is ever taken out, and only two thirds of it, because the pale thing may be cream itself. With nothing pale around the garment the photo stays as it is.
+export function daylight(rgba) {
+  const H = new Float64Array(1024); let all = 0, pale = 0;
+  for (let i = 0; i < rgba.length; i += 4) {
+    if (rgba[i + 3] > 8) continue;
+    const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2], M = Math.max(r, g, b); all++;
+    if (M > 251 || M < 120 || M - Math.min(r, g, b) > M * 0.3) continue;
+    const k = ((r * 77 + g * 150 + b * 29) >> 8) * 4; pale++; H[k]++; H[k + 1] += r; H[k + 2] += g; H[k + 3] += b;
+  }
+  if (pale < rgba.length / 400) return rgba;
+  let c = 0, r = 0, g = 0, b = 0; for (let k = 1020; k >= 0 && c < all * 0.05; k -= 4) { c += H[k]; r += H[k + 1]; g += H[k + 2]; b += H[k + 3]; }
+  if (r <= g || g <= b) return rgba; // not the colour of a lamp
+  const red = Math.max(0.9, g / r) ** 0.65, blue = Math.min(1.25, g / b) ** 0.65;
+  for (let i = 0; i < rgba.length; i += 4) if (rgba[i + 3]) { rgba[i] = Math.round(rgba[i] * red); rgba[i + 2] = Math.min(255, Math.round(rgba[i + 2] * blue)); }
+  return rgba;
+}
 // Dominant colour of the opaque pixels, plus how mixed the colours are.
 export function mainColour(rgba) {
   const bins = new Map(); let total = 0;
@@ -127,6 +144,7 @@ export function colourName(rgb) {
   if (l < 0.13) return 'black';
   if (chroma < 0.07) return l > 0.86 ? 'white' : l < 0.26 ? 'black' : 'grey';
   if (h >= 18 && h < 65 && chroma < 0.42) return l > 0.76 ? 'cream' : l > 0.42 ? 'beige' : 'brown';
+  if ((h < 18 || h >= 345) && chroma < 0.2 && l < 0.42) return 'brown';
   if (h < 12 || h >= 345) return l > 0.72 ? 'pink' : 'red';
   if (h < 40) return l < 0.32 ? 'brown' : 'orange';
   if (h < 68) return l < 0.35 ? 'olive' : 'yellow';

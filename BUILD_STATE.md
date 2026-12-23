@@ -32,13 +32,13 @@
 7. done: share as a picture or text, print, calendar, send the trip to a friend
 8. done: more than one person, earlier trips, what you did not wear, today
 9. done: storage safety and backup reminder
-10. todo: declutter, full check, README, private copy, live check
+10. done: one picture per outfit, shorter pages, lamp light taken out of photos, README, private copy, live check
 
 ## Now
-Stage 10: look at every screen again, cut what is not needed, then README, private copy, live check.
+Finished. Nothing is in progress.
 
 ## Blocked
 Nothing.
 
 ## Run and test
-`npm test` (no internet), `node tools/use.mjs [part]` (uses the app like a visitor, stand-in weather and photo cutter, about 40 seconds), `node tools/look.mjs` (three widths, screenshots in `out/look`), `node tools/photos.mjs <folder>` (the real cutter on your own photos, slow). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.
+`npm test` (no internet), `node tools/use.mjs [part]` (uses the app like a visitor, stand-in weather and photo cutter, about a minute), `node tools/look.mjs` (three widths, screenshots in `out/look`), `node tools/photos.mjs <folder>` (the real cutter on your own photos, slow). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.

@@ -44,3 +44,6 @@ export function readClothes(text) {
   for (const p of pieces) { const k = (seen.get(p.name) || 0) + 1; seen.set(p.name, k); if (k > 1) p.name += ` ${k}`; }
   return { pieces, other };
 }
+// How a name reads inside a sentence: "grey half-zip", but "Lee leather jacket"
+const PLAIN = new RegExp(`^(${Object.keys(HUES).join('|')}|light|pale|dark|deep|warm|smart|comfortable|insulated|striped|checked|plaid|floral|printed|dotted|graphic|embroidered|corduroy|linen|cotton|wool|woollen|silk|leather|suede|velvet|knit|knitted|cropped|oversized|baggy|slim|skinny|wide|long|short|half-zip|sleeveless|hooded|puffer|padded|rain|winter|summer|running|walking|canvas|ankle|formal|casual|jeans|shorts|hoodie|shirt|blouse|sweater|sweatshirt|cardigan|blazer|coat|jacket|kurta|saree|lehenga|dress|skirt|trousers|chinos|joggers|leggings|sneakers|trainers|shoes|boots|sandals|slippers|heels|loafers|scarf|stole|shawl|cap|hat|beanie|gloves|belt|watch|bag|sunglasses)(?![a-z])`, 'i');
+export const nm = i => (PLAIN.test(i.name) ? i.name[0].toLowerCase() + i.name.slice(1) : i.name);
