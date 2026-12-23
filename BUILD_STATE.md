@@ -25,7 +25,7 @@
 ## Stages
 1. done: planner knows rain, who feels the cold, day and evening shoes, accessories, wash days, pieces you must take or leave out, and keeps outfits you chose
 2. done: Other ideas for an outfit, change what you are doing, change for the evening only
-3. todo: several stops, forecast keeps itself fresh, Fahrenheit, a week at home
+3. done: several stops, forecast keeps itself fresh, Fahrenheit, a week at home
 4. todo: type your clothes, add the photo later, paste and drop, several pieces from one photo
 5. todo: many photos at once with the kind guessed
 6. todo: edit the packing list, before you leave, coming home, weight
@@ -35,7 +35,7 @@
 10. todo: declutter, full check, README, private copy, live check
 
 ## Now
-Stage 3, `src/weather.js` and the trip form in `src/app.js`.
+Stage 4, adding clothes without photos: `src/clothes-text.js`, `bareSheet` and `itemSheet` in `src/app.js`.
 
 ## Blocked
 Nothing.

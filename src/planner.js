@@ -3,6 +3,7 @@
 // puffer, coat and leather are our own estimates because the tables do not list them.
 import { hsl } from './image.js';
 import { ACTS } from './plan-text.js';
+import { degU as deg, span as between } from './units.js';
 export { ACTS };
 export const TYPES = { // g is a typical weight in grams, for the bag estimate
   tee: { label: 'T-shirt', slot: 'top', clo: 0.09, smart: 0.8, g: 160 }, tank: { label: 'Vest or tank', slot: 'top', clo: 0.06, smart: 0.3, g: 110 }, polo: { label: 'Polo', slot: 'top', clo: 0.17, smart: 1.4, g: 210 },
@@ -200,7 +201,7 @@ export function ideas(items, days, di, li, hold = [], count = 6) {
 
 // ---- reading a plan back, so words always match what is on screen --------------------------------------
 export const wornOn = days => { const m = new Map(); for (const d of days) for (const id of new Set(d.looks.flatMap(l => l.wear))) m.set(id, [...(m.get(id) || []), d.date]); return m; };
-const deg = t => `${Math.round(t)}°C`, clock = h => { const x = ((Math.round(h * 2) / 2) % 24 + 24) % 24, a = Math.floor(x) % 12 || 12; return `${a}${x % 1 ? ':30' : ''} ${x < 12 ? 'AM' : 'PM'}`; };
+const clock = h => { const x = ((Math.round(h * 2) / 2) % 24 + 24) % 24, a = Math.floor(x) % 12 || 12; return `${a}${x % 1 ? ':30' : ''} ${x < 12 ? 'AM' : 'PM'}`; };
 export { clock };
 export function verdict(i, look, others, worn = []) { // how a piece would do in this look. worn: the other days it is already used
   const nd = needOf(look), rest = others.filter(Boolean), c = clo([i, ...rest]), h = harmony(i, rest), sm = smartOf(look);
@@ -212,7 +213,7 @@ export function verdict(i, look, others, worn = []) { // how a piece would do in
   return { ok: !bad.length, s: bad.length * 2 + Math.abs(over) + (1 - h), text: bad.length ? bad[0][0].toUpperCase() + bad[0].slice(1) : h > 0.9 ? 'Right warmth, colours work' : 'Right warmth' };
 }
 export function why(look, wear, day, days, name) {
-  const out = [], lay = wear.filter(isLayer), solo = lay.find(i => slotOf(i) === 'mid' && !wear.some(x => ['top', 'onepiece'].includes(slotOf(x)))), extra = lay.filter(i => i !== solo), t = look.when === 'Day' ? look.warm : look.cold, span = look.when === 'Day' && look.warm - look.cold > 1 ? `${Math.round(look.cold)} to ${deg(look.warm)}` : deg(t), wind = look.wind && look.acts.includes('ride') ? ' and wind on the ride' : look.wind && look.acts.includes('boat') ? ' and cooler on the water' : '';
+  const out = [], lay = wear.filter(isLayer), solo = lay.find(i => slotOf(i) === 'mid' && !wear.some(x => ['top', 'onepiece'].includes(slotOf(x)))), extra = lay.filter(i => i !== solo), t = look.when === 'Day' ? look.warm : look.cold, span = look.when === 'Day' && look.warm - look.cold > 1 ? between(look.cold, look.warm) : deg(t), wind = look.wind && look.acts.includes('ride') ? ' and wind on the ride' : look.wind && look.acts.includes('boat') ? ' and cooler on the water' : '';
   if (look.when === 'Day' && look.warm >= 21 && !lay.length) out.push(`Feels like ${deg(look.warm)} at the warmest, so no extra layer.`);
   else if (extra.length > 1) out.push(`Feels like ${span}${wind}, so two layers.`); else if (extra.length) out.push(`Feels like ${span}${wind}, so the ${name(extra[0])} goes on.`); else if (solo && look.when === 'Day' && look.warm > 22) out.push(`Feels like ${deg(look.warm)} at the warmest. The ${name(solo)} is fine on its own. Push the sleeves up at midday.`); else if (solo) out.push(`Feels like ${deg(t)}. The ${name(solo)} is warm enough alone.`); else out.push(`Feels like ${deg(t)}${wind}. No layer needed.`);
   if (look.when === 'Day' && !lay.length && look.cold < 17) out.push(`It starts at ${deg(look.cold)}, so carry the evening layer.`);

@@ -23,6 +23,13 @@ export async function weather(p, dates, now = new Date()) {
   const c = ys.map(j => cut(j, dates.length)), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   return done(dates, dates.map((_, d) => { const s = c.map(y => y[d]).filter(x => x.temp.length === 24); if (!s.length) return null; const avg = k => s[0][k].map((_, h) => mean(s.map(x => x[k][h]))); return { feel: avg('feel'), temp: avg('temp'), rain: Math.round(100 * s.filter(x => x.mm > 1).length / s.length), wind: mean(s.map(x => x.wind)), uv: 0 }; }), 'Usual weather, from the last 3 years on these dates');
 }
+// One trip, one or more places. On the day somebody moves on, the morning is still the old place and the afternoon the new one.
+export async function forecast(stops, dates, now) {
+  const legs = await Promise.all(stops.map(async (s, k) => { const next = stops[k + 1], ds = dates.filter(d => d >= s.from && (!next || d <= next.from)); if (!ds.length) throw new Error(`Check the date for ${s.place}.`); const w = await weather(s, ds, now); if (w.days.length !== ds.length) throw new Error('There is no weather data for some of these dates.'); return { ...w, s }; }));
+  const days = dates.map(date => { const both = legs.map(l => [l.days.find(d => d.date === date), l.s.place]).filter(x => x[0]), [[a, from], b] = both; if (!b) return { ...a, ...(stops.length > 1 ? { at: from } : {}) };
+    const mix = k => a[k] && b[0][k] ? [...a[k].slice(0, 13), ...b[0][k].slice(13)] : undefined, temp = mix('temp'), wet = mix('wet'), d = { ...b[0], temp, feel: mix('feel'), wet, rain: wet ? Math.max(...wet) : Math.max(a.rain, b[0].rain), uv: Math.max(a.uv, b[0].uv), hi: Math.max(...temp), lo: Math.min(...temp), via: from, at: b[1] }; if (!wet) delete d.wet; return d; });
+  const kinds = [...new Set(legs.map(l => l.source))]; return { days, source: kinds.length === 1 ? kinds[0] : 'Live forecast for the first days, usual weather for the rest' };
+}
 const done = (dates, list, source) => ({ source, days: dates.map((date, i) => (list[i]?.temp.length === 24 && !list[i].temp.includes(null) ? { date, ...list[i], hi: Math.max(...list[i].temp), lo: Math.min(...list[i].temp) } : null)).filter(Boolean) });
 // A plain day curve from a low and a high, for typed temperatures and the example.
 export const curve = (lo, hi) => Array.from({ length: 24 }, (_, h) => { const t = h >= 6 && h <= 15 ? (1 - Math.cos((h - 6) / 9 * Math.PI)) / 2 : (1 + Math.cos(((h < 6 ? h + 24 : h) - 15) / 15 * Math.PI)) / 2; return +(lo + (hi - lo) * t).toFixed(1); });

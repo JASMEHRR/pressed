@@ -37,3 +37,7 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **A formal evening after a casual day gets its own clothes and shoes.** Otherwise one set does the whole day and only the layers change.
 - **At most two accessories in an outfit, plus swimwear.** Useful ones first.
 - **Big wardrobes and long trips use a shorter search** (best jackets, then best sweaters, twice), so 120 pieces for 31 days takes about a second on a laptop.
+- **Several places are one trip, not several trips.** On the day somebody moves on, hours up to 12 PM use the old place and the afternoon uses the new one.
+- **The forecast refreshes itself** when a saved trip is opened, online, and the last check is over 3 hours old. Only days it really changes (2.5°C or rain) are planned again, and outfits somebody chose stay.
+- **°F, pounds and month-first dates** are the default for US-style browsers, with one link on the Trip page to switch.
+- **A week at home** is a 7 day trip without a packing list.
