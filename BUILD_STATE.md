@@ -35,13 +35,14 @@
 10. done: one picture per outfit, shorter pages, lamp light taken out of photos, README, private copy, live check
 11. done, one part unverified: an optional login with Google, the same wardrobe on every device. Live on https://pressed-wardrobe.vercel.app with the Firebase project `pressed-wardrobe`. Rules, saving, reading and deleting were tried against the real database. Unverified: a whole sign-in by a real person, because only the owner of a Google account can do that
 12. done: what somebody travels in stays out of the case, a leather jacket always does, and weights by cut, cloth and size with a sheet to type real ones
-13. todo: adding a piece from the tag or the shop's page, if something free really works for clothes
+13. done: adding a piece from a screenshot of a shop's page, with the name pasted from it. Tried with the real cutter on six pictures of a jacket on a model: the picture was found six times, and the cut-out is good when the whole piece is shown from the front
+14. todo: read the text in a screenshot or on a tag, if the owner agrees to add a text reader
 
 ## Now
-Stage 13: find out what works before building anything.
+Nothing in progress.
 
 ## Blocked
-One real sign-in by the owner on the live site. After that: look at what Google hands over (only the email address is asked for), and check that the consent screen lets in people from outside.
+Stage 14 waits for a yes to downloading a text reader. Still untested: a sign-in by somebody other than the owner.
 
 ## Run and test
 `npm test` (no internet), `node tools/use.mjs [part]` (uses the app like a visitor, stand-in weather and photo cutter, about two minutes for everything), `node tools/look.mjs` (three widths, screenshots in `out/look`), `node tools/photos.mjs <folder>` (the real cutter on your own photos, slow). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.

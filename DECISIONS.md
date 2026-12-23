@@ -64,6 +64,14 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **The line under an outfit admits when it is too thin.** A sweater is called warm enough only when it is within about 4 degrees of what the hour needs, otherwise it says cool or cold and that a layer would help (`why` in `src/planner.js`).
 - **Left out on purpose:** a social feed, shopping links, cost per wear, AI try-on, live shared lists, sports outfits, splitting between two bags. Each adds a screen, and hardly anybody asked for them. Accounts were on this list until the owner asked for a login, see below.
 
+## Adding from a shop's page (23 Dec 2026)
+- **A screenshot, not a barcode.** No free service turns the code on a clothing label into a picture reliably. Shops also block apps from reading their pages, but anybody can take a screenshot.
+- **The same Add photos button.** `src/shot.js` sees that a picture is a drawn page (one exact white, grey or black over a good part of it) and takes the largest photo in it. None of the 12 real test photos was mistaken for a page. "Use the whole picture" undoes a wrong guess.
+- **Only the product picture is kept**, never the rest of the page, which can show a delivery address.
+- **A shop's picture is not ironed or relit**, and the edge tool stays off, because it would take in the model too.
+- **The kind is asked, not guessed.** The outline of clothes on a person looked like trousers.
+- **The name is pasted, not read from the picture.** Phones can copy text from a screenshot. Reading it here would need a text reader of a few MB, which is not added yet. Undo all of this: let `shopPart` return null.
+
 ## The login (23 Dec 2026)
 Asked for by the owner: a login, with Google.
 - **It is optional.** Everything works without one, as before. The login code is only loaded where a login exists. Undo: empty `key` in `src/config.js`.

@@ -44,6 +44,21 @@ export function readClothes(text) {
   for (const p of pieces) { const k = (seen.get(p.name) || 0) + 1; seen.set(p.name, k); if (k > 1) p.name += ` ${k}`; }
   return { pieces, other };
 }
+// The name of one product, copied from a shop's page, maybe with the lines around it. → { type, name, pattern } or null.
+const SHOP = /(?<![a-z])(mens?|womens?|ladies|unisex|adults?|boys?|girls?|for|regular|solid|casual|fit|fitted|new|pure|premium|stylish|latest|pack of \d+|(set|combo) of \d+|size:? ?(xxs|xs|s|m|l|xl|xxl|\d+))(?![a-z])/gi, CLOTH = /(?:(\d{1,3}) ?% ?)?(?<![a-z])(linen|denim|corduroy|merino|cashmere|silk|satin|viscose|rayon|flannel|fleece)(?![a-z])/gi;
+export function shopName(text) {
+  const lines = String(text || '').slice(0, 3000).split('\n').map(s => s.trim()).filter(Boolean);
+  for (const line of lines) {
+    if (/^(add|move|go|save|view|buy|see|shop|back)\b.*\b(to|now|all|more|bag|cart|wish ?list)\b|\b(deliver(y|ed)?|returns?|offers?|coupon|cashback)\b/i.test(line)) continue; // buttons and small print
+    let s = line.replace(/[’']/g, '').split(/\s[|–—]\s|\(| with /i)[0].replace(/(₹|rs\.?|inr|\$|€|£) ?[\d,.]+/gi, ' '); if (s === s.toUpperCase()) s = s.toLowerCase(); s = s.replace(/[,;:&+•]/g, ' ').replace(SHOP, ' ').replace(/\s+/g, ' ').trim();
+    const c = s && chunk(s); if (!c?.type) continue;
+    let name = `${c.hues.map(x => x.word.trim()).join(' and ')} ${c.rest}`.trim(); const made = lines.filter(l => /%|fabric|material|composition|made (of|from)/i.test(l)).flatMap(l => [...l.matchAll(CLOTH)]).find(m => !m[1] || +m[1] >= 40)?.[2].toLowerCase();
+    name = name.split(' ').map(x => (PLAIN.test(x) ? x.toLowerCase() : x)).join(' ');
+    if (made && !name.toLowerCase().includes(made)) name = name.replace(/(\S+)$/, `${made} $1`); while (name.length > 40 && name.includes(' ')) name = name.slice(name.indexOf(' ') + 1); // the brand comes first, the garment last
+    return { type: c.type, name: cap(name).slice(0, 40), pattern: !!c.pattern };
+  }
+  return null;
+}
 // How a name reads inside a sentence: "grey half-zip", but "Lee leather jacket"
 const PLAIN = new RegExp(`^(${Object.keys(HUES).join('|')}|light|pale|dark|deep|warm|smart|comfortable|insulated|striped|checked|plaid|floral|printed|dotted|graphic|embroidered|corduroy|linen|cotton|wool|woollen|silk|leather|suede|velvet|knit|knitted|cropped|oversized|baggy|slim|skinny|wide|long|short|half-zip|sleeveless|hooded|puffer|padded|rain|winter|summer|running|walking|canvas|ankle|formal|casual|jeans|shorts|hoodie|shirt|blouse|sweater|sweatshirt|cardigan|blazer|coat|jacket|kurta|saree|lehenga|dress|skirt|trousers|chinos|joggers|leggings|sneakers|trainers|shoes|boots|sandals|slippers|heels|loafers|scarf|stole|shawl|cap|hat|beanie|gloves|belt|watch|bag|sunglasses)(?![a-z])`, 'i');
 export const nm = i => (PLAIN.test(i.name) ? i.name[0].toLowerCase() + i.name.slice(1) : i.name);
