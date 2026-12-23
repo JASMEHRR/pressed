@@ -36,10 +36,10 @@
 11. doing: an optional login with Google, the same wardrobe on every device. Written and tried with a stand-in for Google (`tools/cloud.mjs`), on the branch `login`
 
 ## Now
-Stage 11: security review and code review of the branch, then the real project.
+Stage 11: security review done (nothing found), code review done (ten problems and one more found while fixing, all fixed, each with a check in `tools/account.mjs` or the parts early, idle, half, quit and hands of `tools/use.mjs`). Next is the real project.
 
 ## Blocked
 The owner has to say yes to a new free Firebase project for Pressed with Google sign-in. After that: create it, a Firestore database in Mumbai, deploy `firestore.rules` and the indexes, add the live address to the authorised domains and the redirect addresses, fill in `src/config.js`, one real sign-in by the owner, merge into `main`.
 
 ## Run and test
-`npm test` (no internet), `node tools/use.mjs [part]` (uses the app like a visitor, stand-in weather and photo cutter, about a minute), `node tools/look.mjs` (three widths, screenshots in `out/look`), `node tools/photos.mjs <folder>` (the real cutter on your own photos, slow). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.
+`npm test` (no internet), `node tools/use.mjs [part]` (uses the app like a visitor, stand-in weather and photo cutter, about two minutes for everything), `node tools/look.mjs` (three widths, screenshots in `out/look`), `node tools/photos.mjs <folder>` (the real cutter on your own photos, slow). Set `TEMP` and `TMP` to a folder on E first. Pushing to `main` deploys to Vercel.

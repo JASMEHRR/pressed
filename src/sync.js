@@ -14,12 +14,13 @@ export function canon(d) {
 }
 // What this device has, with an id in place of every picture. `at` finds the picture again.
 let seen = new Map(); // ids of the pictures on show, so each is worked out once
+const large = s => s.length > MAX * 4 / 3 + 40, stuck = new Set(); // ids of pictures that could not be made smaller. They stay on this device
 export async function describe(dev) {
   let n, got; do { n = dev.edits(); got = await dev.folk(); } while (dev.edits() !== n);
-  const { list, all } = got, folk = all.map(x => ({ ...x, state: clean(x.state, s => s) })), at = new Map(), big = new Set(), now = new Map(), w = {}, pics = {}, gens = { list: list || '' }; // from the copy on, changes on screen no longer matter here
-  const id = async (src, show) => { if (!safeImg(src)?.startsWith('data:')) return ref(src); if (src.length > MAX * 4 / 3 + 40) big.add(src); const h = now.get(src) || seen.get(src) || await hash(src); if (show) now.set(src, h); at.set(h, src); return h; };
+  const { list, all } = got, folk = all.map(x => ({ ...x, state: clean(x.state, s => s) })), at = new Map(), now = new Map(), w = {}, pics = {}, gens = { list: list || '' }; // from the copy on, changes on screen no longer matter here
+  const id = async (src, show) => { if (!safeImg(src)?.startsWith('data:')) return ref(src); const h = now.get(src) || seen.get(src) || await hash(src); if (show) now.set(src, h); at.set(h, src); return h; };
   for (const { key, state: s } of folk) { gens[key] = s.gen || ''; const items = []; for (const i of s.items) { items.push({ ...i, img: await id(i.img, true) }); const r = await dev.record(i.id), p = r ? pair({ real: await id(r.real), ironed: await id(r.ironed) }) : {}; if (Object.keys(p).length) pics[i.id] = p; } w[key] = plain({ ...s, items }); }
-  seen = now; return { doc: { v: 1, people: folk.length > 1 ? folk.map(({ key, name }) => ({ key, name })) : [], w, pics }, at, big: [...big], n, gens };
+  seen = now; return { doc: { v: 1, people: folk.length > 1 ? folk.map(({ key, name }) => ({ key, name })) : [], w, pics }, at, n, gens };
 }
 // Where both sides changed something, the outfits are worked out again around the result.
 const settle = ({ doc, redo }) => ({ ...doc, w: Object.fromEntries(Object.entries(doc.w).map(([k, s]) => { const c = clean(s, ref); if (redo[k] && c.trip && c.days.at(-1)?.date >= today()) replan(c, redo[k]); return [k, plain(c)]; })) });
@@ -31,19 +32,20 @@ const any = d => Object.values(d.w).some(s => !blank(s));
 // Gives back 'ok', 'new' when this device got something, 'wait' when somebody is in the middle of something, 'no' when two wardrobes should not be put together, 'gone' when the account was deleted.
 export async function run({ acc, box, dev, ask, say = () => {} }) {
   for (let turn = 0; turn < 9; turn++) {
-    const me = await describe(dev), still = () => dev.edits() === me.n && dev.calm(); if (me.big.length) { await dev.shrink(me.big, MAX); continue; }
+    const me = await describe(dev), still = () => dev.edits() === me.n && dev.calm();
     const far = await box.pull(); if (!far && acc.base) return 'gone'; if (far?.doc.v > 1) throw Object.assign(new Error('This page is an older version than your wardrobe. Reload it to carry on.'), { kind: 'old' });
     if (acc.tried && far?.doc.log?.includes(acc.tried.mark)) Object.assign(acc, { base: acc.tried.doc, gens: acc.tried.gens, time: null }); // the last save did arrive, only its answer got lost
     const b = acc.base ? { ...acc.base, w: Object.fromEntries(Object.entries(acc.base.w).filter(([k]) => (k in me.doc.w ? me.gens[k] === (acc.gens?.[k] || '') : me.gens.list === (acc.gens?.list || '')))) } : undefined;
     const T = far ? canon(far.doc) : EMPTY; if (far && far.time === acc.time && same(me.doc, b)) return 'ok';
     const doc = settle(merge(b, me.doc, T)), want = refs(doc), there = refs(T), up = !far || !same(doc, T), down = !same(doc, me.doc);
-    if (up && !b && !acc.sure && any(me.doc) && any(T)) { if (!(await ask(me.doc, T))) return 'no'; acc.sure = 1; await dev.keep(acc); } // asked once, even when the line drops right after
+    if (up && !b && !acc.sure && any(me.doc) && any(T)) { const yes = await ask(me.doc, T); if (!yes) return yes === null ? 'wait' : 'no'; acc.sure = 1; await dev.keep(acc); } // asked once, even when the line drops right after
     if (down && !dev.calm()) return 'wait';
+    const send = up ? [...want].filter(x => !there.has(x) && me.at.has(x)).map(x => [x, me.at.get(x)]) : [], big = send.filter(([x, src]) => large(src) && !stuck.has(x)); if (big.length) { for (const [x] of big) stuck.add(x); await dev.shrink(big.map(([, src]) => src), MAX); continue; } // only now, when it is sure that this device saves to the account
     const need = [...want].filter(x => !me.at.has(x)), got = need.length ? await box.get(need, say) : new Map(); for (const [k, src] of got) if (!safeImg(src) || await hash(src) !== k) got.delete(k);
     if (turn < 3 && need.some(x => !got.has(x)) && (await box.pull())?.time !== far?.time) continue; // somebody replaced it a moment ago
     const pic = x => (x?.[0] === '#' ? me.at.get(x) || got.get(x) || null : x || null); let time = far?.time;
     if (up) {
-      await box.send([...want].filter(x => !there.has(x) && me.at.has(x)).map(x => [x, me.at.get(x)]), say); // pictures go first, so the account never names one it does not have
+      await box.send(send.filter(([, src]) => !large(src)), say); // pictures go first, so the account never names one it does not have
       const mark = crypto.randomUUID().slice(0, 8); acc.tried = { mark, doc: me.doc, gens: me.gens }; await dev.keep(acc);
       time = await box.commit({ ...doc, log: [...(far?.doc.log || []), mark].slice(-20) }, far ? far.time : null, [...there].filter(x => !want.has(x))); if (!time) continue; // another device was first
       Object.assign(acc, { base: me.doc, gens: me.gens, time: null, tried: null }); if (down) await dev.keep(acc); // the account now has all of this device. The other way round still has to happen

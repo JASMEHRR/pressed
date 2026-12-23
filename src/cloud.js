@@ -2,7 +2,7 @@
 import { CLOUD } from './config.js';
 
 const WHO = 'https://identitytoolkit.googleapis.com/v1/accounts:', ROOT = `projects/${CLOUD.project}/databases/(default)/documents`, DATA = 'https://firestore.googleapis.com/v1/' + ROOT;
-const SAY = { offline: 'No internet right now.', busy: 'The account is busy. It is tried again in a moment.', again: 'Please sign in again.', full: 'Your account is full. Remove trips or clothes you no longer need.', no: 'Your account could not be reached.' };
+const SAY = { offline: 'No internet right now.', busy: 'The account is busy. It is tried again in a moment.', again: 'Please sign in again.', full: 'Your account is full. Remove trips or clothes you no longer need.', no: 'Your account could not be reached.', gone: 'This account no longer exists.' };
 const fail = (kind, more) => Object.assign(new Error(SAY[kind]), { kind, ...more });
 async function call(url, { body, pass, form } = {}) {
   let r; try { r = await fetch(url, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { ...(body ? { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' } : {}), ...(pass ? { Authorization: 'Bearer ' + pass } : {}) }, body: form ? new URLSearchParams(body).toString() : body && JSON.stringify(body), signal: AbortSignal.timeout(90000) }); } catch { throw fail('offline'); }
@@ -34,10 +34,10 @@ export async function recent(acc) { const t = await show(acc, true); try { const
 const b64 = async buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s); };
 export const pack = async o => b64(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
 export const unpack = async s => JSON.parse(await new Response(new Blob([Uint8Array.from(atob(s), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+// One question with the pass. When Google says it ran out, a new one is fetched once.
+const asker = acc => async (path, body) => { const go = async fresh => call(DATA + path, { body, pass: await show(acc, fresh) }); try { return await go(); } catch (e) { if (e.status === 401) return go(true).catch(e => { throw e.status === 401 ? fail('again') : e; }); throw e; } };
 export function box(acc) {
-  const mine = `/users/${acc.uid}`, name = k => `${ROOT}${mine}/pics/${k.slice(1)}`;
-  const ask = async (path, body) => { const go = async fresh => call(DATA + path, { body, pass: await show(acc, fresh) }); try { return await go(); } catch (e) { if (e.status === 401) return go(true).catch(e => { throw e.status === 401 ? fail('again') : e; }); throw e; } };
-  const write = writes => ask(':commit', { writes });
+  const mine = `/users/${acc.uid}`, name = k => `${ROOT}${mine}/pics/${k.slice(1)}`, ask = asker(acc), write = writes => ask(':commit', { writes });
   return {
     async pull() { const r = (await ask(':batchGet', { documents: [ROOT + mine] }))[0].found; return r ? { time: r.updateTime, doc: { ...(await unpack(r.fields.z.bytesValue)), v: +r.fields.v.integerValue } } : null; },
     async get(ids, say) { const got = new Map(); for (let i = 0; i < ids.length; i += 8) { say(`Getting your clothes: ${i} of ${ids.length}`); for (const { found: f } of await ask(':batchGet', { documents: ids.slice(i, i + 8).map(name) })) if (f) got.set('#' + f.name.split('/').at(-1), `data:${f.fields.t.stringValue};base64,${f.fields.b.bytesValue}`); } return got; },
@@ -49,10 +49,12 @@ export function box(acc) {
     },
   };
 }
-// The list goes first, so another device sees at once that the account is gone. Safe to start again when it stopped halfway.
-export async function remove(acc) {
-  const mine = `/users/${acc.uid}`, ask = async (path, body) => call(DATA + path, { body, pass: await show(acc) }); await ask(':commit', { writes: [{ delete: ROOT + mine }] });
-  for (;;) { const { documents: l } = await ask(`${mine}/pics?pageSize=200&mask.fieldPaths=t`); if (!l?.length) break; await ask(':commit', { writes: l.map(d => ({ delete: d.name })) }); }
-  await call(`${WHO}delete?key=${CLOUD.key}`, { body: { idToken: await show(acc) } }); pass = null;
+// The list goes first, so another device sees at once that the account is gone, and `begun` is told. Safe to start again when it stopped halfway. A login that is gone already counts as done.
+export async function remove(acc, begun) {
+  const mine = `/users/${acc.uid}`, ask = asker(acc); try { await ask(':commit', { writes: [{ delete: ROOT + mine }] }); await begun();
+    for (;;) { const { documents: l } = await ask(`${mine}/pics?pageSize=200&mask.fieldPaths=t`); if (!l?.length) break; await ask(':commit', { writes: l.map(d => ({ delete: d.name })) }); }
+    // "Sign in again" is only true when there still is a login. `recent` finds out, because a login that is gone gets no new pass.
+    await call(`${WHO}delete?key=${CLOUD.key}`, { body: { idToken: await show(acc) } }).catch(async e => { if (!/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED|INVALID_ID_TOKEN/.test(e.word)) throw e; await recent(acc); throw fail('again'); });
+  } catch (e) { if (e.kind !== 'gone' && !/USER_NOT_FOUND/.test(e.word)) throw e; } pass = null;
 }
 export const forget = () => { pass = null; keep.drop(); };

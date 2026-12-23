@@ -59,7 +59,16 @@ function wardrobe(b, m, t) {
   const want = pick(b ? now(b, P) : undefined, now(m, M), now(t, T)), cur = want && (all.find(p => p.key === want) || all.find(p => [now(t, T), now(m, M)].includes(p.key))), { key, roles: r = {}, had: _, ...mine } = cur || {};
   const pb = b && (b.prefs || {}), pm = m.prefs || {}, pt = t.prefs || {}, hide = rows(b && (pb.hide || []), pm.hide, pt.hide, x => x, pick), set = fields(b && (pb.set || {}), pm.set, pt.set), saved = Math.max(pm.saved || 0, pt.saved || 0);
   const prefs = { ...fields(pb, pm, pt), hide, set, saved }; if (!hide.length) delete prefs.hide; if (!Object.keys(set).length) delete prefs.set; if (!saved) delete prefs.saved;
-  return { redo: again[key] || [], state: { v: 2, trip: null, days: [], events: [], about: {}, wants: [], asks: [], washes: [], skipped: {}, ticks: {}, back: {}, ...mine, items: items.map(i => (['must', 'skip'].includes(r[i.id]) ? { ...i, [r[i.id]]: 1 } : i)), extras: rows(b && (b.extras || []), m.extras, t.extras, x => x.id, fields), prefs, trips: all.filter(p => p !== cur).map(({ key, ...p }) => p).slice(0, 60) } };
+  return { redo: again[key] || [], state: { v: 2, trip: null, days: [], events: [], about: {}, wants: [], asks: [], washes: [], skipped: {}, ticks: {}, back: {}, ...mine, items: items.map(i => (['must', 'skip'].includes(r[i.id]) ? { ...i, [r[i.id]]: 1 } : i)), extras: rows(b && (b.extras || []), m.extras, t.extras, x => x.id, fields), prefs, trips: all.filter(p => p !== cur).map(({ key, ...p }) => p) } };
+}
+
+// ---- pictures ----
+// The picture on show, whether that is the ironed one, and the two behind it belong together, so they come from one side. A new photo counts more than ironing the old one.
+const shots = (d, i) => ({ img: i.img ?? null, on: i.ironed ? 1 : null, real: d.pics[i.id]?.real ?? null, ironed: d.pics[i.id]?.ironed ?? null }), photo = x => x.real || (x.on ? null : x.img), none = x => !x.img && !x.real;
+function picture(b, m, t) {
+  if (b && same(t, b)) return m; if (b && same(m, b)) return t;
+  const fresh = x => b && photo(x) !== photo(b), [win, other] = none(m) || (!none(t) && (b === undefined || (fresh(t) && !fresh(m)))) ? [t, m] : [m, t];
+  return { ...win, ironed: win.ironed || (photo(win) === photo(other) ? other.ironed : null) };
 }
 
 // ---- everything in an account ----
@@ -68,15 +77,16 @@ export const EMPTY = { v: 1, people: [], w: {}, pics: {} };
 export const pieces = d => new Set(Object.values(d.w).flatMap(s => s.items.map(i => i.id)));
 const deeds = s => ({ items: s.items, own: s.extras.filter(x => x.own), prefs: { ...s.prefs, saved: null }, trips: plans(s).map(gist) });
 export function merge(b, m, t) {
-  const w = {}, redo = {}, pics = {};
+  const w = {}, redo = {}, pics = {}, both = new Map(); // the pictures behind each piece that both sides have
   for (const k of new Set(['state', ...Object.keys(t.w), ...Object.keys(m.w)])) {
     const B = b?.w[k], M = m.w[k], T = t.w[k]; if (!M && !T) continue;
     if (k !== 'state' && B && !(M && T) && same(deeds(B), deeds(M || T))) continue; // somebody was taken off the list on one side, and nothing was done for them on the other
-    const r = wardrobe(B, M, T); w[k] = r.state; if (r.redo) redo[k] = r.redo;
+    const r = wardrobe(B, M, T), [ib, im, it] = [B, M, T].map(s => new Map((s?.items || []).map(i => [i.id, i]))); if (r.redo) redo[k] = r.redo;
+    w[k] = { ...r.state, items: r.state.items.map(i => { const [x, y, z] = [ib, im, it].map(l => l.get(i.id)); if (!y || !z) return i; const p = picture(B ? (x ? shots(b, x) : null) : undefined, shots(m, y), shots(t, z)), { ironed, ...rest } = i; both.set(i.id, { real: p.real, ironed: p.ironed }); return { ...rest, img: p.img, ...(p.on ? { ironed: 1 } : {}) }; }) };
   }
   const names = rows(b?.people, m.people, t.people, x => x.key, fields), who = k => [names, m.people, t.people].flat().find(x => x.key === k) || { key: k, name: k === 'state' ? 'Me' : 'Someone' };
-  const mine = pieces(m), theirs = pieces(t); // a side that no longer has the piece has nothing to say about its pictures
-  for (const id of pieces({ w })) { const p = !mine.has(id) ? t.pics[id] : !theirs.has(id) ? m.pics[id] : fields(b ? b.pics[id] || {} : undefined, m.pics[id], t.pics[id]); if (p && Object.keys(p).length) pics[id] = p; }
+  const mine = pieces(m); // a side that no longer has the piece has nothing to say about its pictures
+  for (const id of pieces({ w })) { const p = Object.fromEntries(Object.entries(both.get(id) || (mine.has(id) ? m : t).pics[id] || {}).filter(([, v]) => v)); if (Object.keys(p).length) pics[id] = p; }
   return { doc: { v: 1, people: Object.keys(w).length > 1 ? Object.keys(w).map(who) : [], w, pics }, redo };
 }
 // Every picture an account needs.
