@@ -64,6 +64,12 @@ Asked for by the owner: add what wardrobe and packing app users want, then stop 
 - **The line under an outfit admits when it is too thin.** A sweater is called warm enough only when it is within about 4 degrees of what the hour needs, otherwise it says cool or cold and that a layer would help (`why` in `src/planner.js`).
 - **Left out on purpose:** a social feed, shopping links, cost per wear, AI try-on, live shared lists, sports outfits, splitting between two bags. Each adds a screen, and hardly anybody asked for them. Accounts were on this list until the owner asked for a login, see below.
 
+## You decide what goes where (24 Dec 2026)
+Asked for by the owner: the site cannot know what somebody takes or wears.
+- **Every line on the Pack page has a choice**: In bag, On me, or Not taking. The planner only makes the first suggestion, and a choice always wins, also over the leather rule. Kept per trip (`put`), and carried between devices.
+- **Clothes no outfit uses are listed under Not taking**, so any piece can come along. Taking one, or moving one between bag and body, leaves the outfits alone. Not taking a piece that is in an outfit plans that outfit again, with Undo.
+- **The way home has its own choice**, because people travel back in something else.
+
 ## Adding from a shop's page (23 Dec 2026)
 - **A screenshot, not a barcode.** No free service turns the code on a clothing label into a picture reliably. Shops also block apps from reading their pages, but anybody can take a screenshot.
 - **The same Add photos button.** `src/shot.js` sees that a picture is a drawn page (one exact white, grey or black over a good part of it) and takes the largest photo in it. None of the 12 real test photos was mistaken for a page. "Use the whole picture" undoes a wrong guess.

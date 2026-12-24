@@ -30,7 +30,7 @@ const WHERE = ['place', 'region', 'lat', 'lon', 'from', 'to', 'stops', 'home'], 
 // Every trip of a person, the one on screen first.
 const plans = s => { const seen = new Set(); return [...(s.trip ? [{ ...Object.fromEntries(PER_TRIP.map(k => [k, s[k]])), roles: roles(s), had: [] }] : []), ...(s.trips || [])].map(p => { let key = p.trip.id; while (seen.has(key)) key += '+'; seen.add(key); return { ...p, key }; }); };
 // What a person did to a trip, without what the forecast did to it.
-const gist = p => ({ trip: { ...p.trip, at: null, source: null }, events: p.events, about: p.about, skipped: p.skipped, ticks: p.ticks, back: p.back, way: p.way, roles: p.roles, looks: p.days.flatMap(d => d.looks.map(l => chosen(l) && [slot(d, l), chosen(l)]).filter(Boolean)) });
+const gist = p => ({ trip: { ...p.trip, at: null, source: null }, events: p.events, about: p.about, skipped: p.skipped, ticks: p.ticks, back: p.back, put: p.put || {}, way: p.way, roles: p.roles, looks: p.days.flatMap(d => d.looks.map(l => chosen(l) && [slot(d, l), chosen(l)]).filter(Boolean)) });
 // One trip that both sides have. Also gives the dates that need new outfits, because both sides changed what happens on them.
 function plan(b, m, t) {
   if (b && same(t, b)) return { plan: m, redo: [] }; if ((b && same(m, b)) || same(m, t)) return { plan: t, redo: [] };
@@ -46,7 +46,7 @@ function plan(b, m, t) {
     }) };
   });
   const map = k => fields(old(k), m[k], t[k]);
-  return { redo, plan: { ...src, trip, days, events, wants: rows(undefined, m.wants, t.wants, x => x.id, pick), about: map('about'), skipped: map('skipped'), ticks: map('ticks'), back: map('back'), roles: map('roles'), way: pick(had(b, b?.way), m.way, t.way), had: same(m.had, t.had) ? t.had : [] } };
+  return { redo, plan: { ...src, trip, days, events, wants: rows(undefined, m.wants, t.wants, x => x.id, pick), about: map('about'), skipped: map('skipped'), ticks: map('ticks'), back: map('back'), put: map('put'), roles: map('roles'), way: pick(had(b, b?.way), m.way, t.way), had: same(m.had, t.had) ? t.had : [] } };
 }
 
 // ---- one person ----
@@ -59,7 +59,7 @@ function wardrobe(b, m, t) {
   const want = pick(b ? now(b, P) : undefined, now(m, M), now(t, T)), cur = want && (all.find(p => p.key === want) || all.find(p => [now(t, T), now(m, M)].includes(p.key))), { key, roles: r = {}, had: _, ...mine } = cur || {};
   const pb = b && (b.prefs || {}), pm = m.prefs || {}, pt = t.prefs || {}, hide = rows(b && (pb.hide || []), pm.hide, pt.hide, x => x, pick), set = fields(b && (pb.set || {}), pm.set, pt.set), saved = Math.max(pm.saved || 0, pt.saved || 0);
   const prefs = { ...fields(pb, pm, pt), hide, set, saved }; if (!hide.length) delete prefs.hide; if (!Object.keys(set).length) delete prefs.set; if (!saved) delete prefs.saved;
-  return { redo: again[key] || [], state: { v: 2, trip: null, days: [], events: [], about: {}, wants: [], asks: [], washes: [], skipped: {}, ticks: {}, back: {}, ...mine, items: items.map(i => (['must', 'skip'].includes(r[i.id]) ? { ...i, [r[i.id]]: 1 } : i)), extras: rows(b && (b.extras || []), m.extras, t.extras, x => x.id, fields), prefs, trips: all.filter(p => p !== cur).map(({ key, ...p }) => p) } };
+  return { redo: again[key] || [], state: { v: 2, trip: null, days: [], events: [], about: {}, wants: [], asks: [], washes: [], skipped: {}, ticks: {}, back: {}, put: {}, ...mine, items: items.map(i => (['must', 'skip'].includes(r[i.id]) ? { ...i, [r[i.id]]: 1 } : i)), extras: rows(b && (b.extras || []), m.extras, t.extras, x => x.id, fields), prefs, trips: all.filter(p => p !== cur).map(({ key, ...p }) => p) } };
 }
 
 // ---- pictures ----

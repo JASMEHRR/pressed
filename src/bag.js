@@ -24,10 +24,11 @@ export const small = x => (THINGS.reduce((n, [re, g]) => n + (re.test(x.name) ? 
 
 // Folded leather creases, so a leather jacket travels on somebody and never in the bag. Only one can be worn, so a second one does count as packed.
 // `worn` is the outfit for the way. `tip` is the one other heavy thing that is better worn than carried, and what goes into the bag for it. Nothing when it saves little.
-export function journey(clothes, worn, size) {
-  const first = clothes.filter(i => worn.includes(i.id)), hide = first.find(i => i.type === 'leather') || clothes.find(i => i.type === 'leather' && !i.want), you = hide && !first.includes(hide) ? [hide, ...first.filter(i => slotOf(i) !== 'outer')] : first, inside = clothes.filter(i => !you.includes(i)); let tip = null;
-  for (const i of inside) { const s = slotOf(i), not = you.find(w => !w.want && slotOf(w) === s), save = grams(i, size) - (not ? grams(not, size) : 0); if (!i.want && (s === 'shoes' || (s === 'outer' && !hide)) && save >= (not ? 400 : 700) && !(tip?.save >= save)) tip = { wear: i, not, save }; }
-  return { you, inside, hide, tip };
+// `put` is what somebody decided for a piece, 'on' or 'bag', and that always wins.
+export function journey(clothes, worn, size, put = {}) {
+  const first = clothes.filter(i => worn.includes(i.id)), hide = first.find(i => i.type === 'leather') || clothes.find(i => i.type === 'leather' && !i.want), auto = hide && !first.includes(hide) ? [hide, ...first.filter(i => slotOf(i) !== 'outer')] : first, on = i => (put[i.id] ? put[i.id] === 'on' : auto.includes(i)), you = [...auto.filter(on), ...clothes.filter(i => on(i) && !auto.includes(i))], inside = clothes.filter(i => !you.includes(i)); let tip = null;
+  for (const i of inside) { const s = slotOf(i), not = you.find(w => !w.want && slotOf(w) === s), save = grams(i, size) - (not ? grams(not, size) : 0); if (!i.want && !put[i.id] && (s === 'shoes' || (s === 'outer' && !(hide && you.includes(hide)))) && save >= (not ? 400 : 700) && !(tip?.save >= save)) tip = { wear: i, not, save }; }
+  return { you, inside, hide: you.includes(hide) ? hide : undefined, tip };
 }
 // What the scale at the airport will say, and what is on somebody instead.
 export function scale({ inside, you, things }, { size, case: c } = {}) {
